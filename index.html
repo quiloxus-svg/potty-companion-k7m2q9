@@ -395,8 +395,10 @@ $("tslots").addEventListener("click",function(e){if(e.target.id==="showpast"){sh
  if(D.checks[d][b.dataset.ck])delete D.checks[d][b.dataset.ck];else D.checks[d][b.dataset.ck]=1;pruneChecks();save();renderHome()});
 function pruneChecks(){var keep=daysBack(60);Object.keys(D.checks).forEach(function(k){if(keep.indexOf(k)<0)delete D.checks[k]})}
 function autoCheck(n){var sched=buildSchedule();if(!sched.length)return;var wake=toMin(D.plan.wake),cur=minsSinceWake(n.min);D.checks[n.date]=D.checks[n.date]||{};var ck=D.checks[n.date];
- var best=null,bd=1e9;sched.forEach(function(s){if(s.kind!=="potty"||ck[s.id])return;var d=Math.abs((s.m-wake)-cur);if(d<=45&&d<bd){bd=d;best=s}});
- if(best){ck[best.id]=1;return best}return null}
+ var best=null,bd=1e9,over=sched.filter(function(s){var r=s.m-wake;return s.kind==="potty"&&!ck[s.id]&&r<=cur&&cur-r<=90});
+ if(over.length){over.forEach(function(s){ck[s.id]=1});var lb=over[over.length-1];return{id:over.map(function(s){return s.id}),label:lb.label}}
+ sched.forEach(function(s){if(s.kind!=="potty"||ck[s.id])return;var d=Math.abs((s.m-wake)-cur);if(d<=45&&d<bd){bd=d;best=s}});
+ if(best){ck[best.id]=1;return{id:[best.id],label:best.label}}return null}
 
 /* quick log */
 var me=null,pendingAcc=false,lastQ=null,lastAuto=null;
@@ -416,7 +418,7 @@ $("accplaces").addEventListener("click",function(e){var b=e.target.closest("[dat
 document.addEventListener("click",function(e){if(e.target.id==="seeacc"||e.target.id==="seetrip"){e.preventDefault();var d=$(e.target.id==="seeacc"?"g_acc":"g_trip");d.open=true;d.scrollIntoView({behavior:"smooth",block:"center"})}});
 $("extra").addEventListener("click",function(e){var b=e.target.closest("[data-q]");if(!b)return;logEvent(b.dataset.q,"")});
 $("qmsg").addEventListener("click",function(e){if(e.target.id!=="qundo"||!lastQ)return;var id=lastQ;lastQ=null;
- D.events=D.events.filter(function(v){return v.id!==id});if(lastAuto&&D.checks[lastAuto.date])delete D.checks[lastAuto.date][lastAuto.id];lastAuto=null;save();renderHome();$("qmsg").textContent="Last entry removed."});
+ D.events=D.events.filter(function(v){return v.id!==id});if(lastAuto&&D.checks[lastAuto.date])[].concat(lastAuto.id).forEach(function(k){delete D.checks[lastAuto.date][k]});lastAuto=null;save();renderHome();$("qmsg").textContent="Last entry removed."});
 function renderWho(){if(!D.people.length){$("whobox").style.display="none";me=null;return}
  $("whobox").style.display="block";if(me&&D.people.indexOf(me)<0)me=null;
  $("whochips").innerHTML=D.people.map(function(p){return'<button class="chip" type="button" data-me="'+esc(p)+'" aria-pressed="'+(p===me)+'">'+esc(p)+"</button>"}).join("")}

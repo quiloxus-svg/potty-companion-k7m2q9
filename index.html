@@ -1,198 +1,547 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Potty Problems Solved Companion App</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#F7F3EC">
+<title>Puppy Potty Schedule</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--teal:#1F7A7A;--tealdk:#155858;--bg:#F2F4F5;--ink:#1d2528;--mut:#5b6a6e;--line:#d3dadc;--card:#fff;--warn:#fff7e0}
+:root{--bg:#F7F3EC;--card:#FFFDF9;--ink:#211C17;--mut:#7A7067;--line:#E7DFD3;--gold:#B88B2E;--goldbg:#F1E3BF;--sage:#4E7A5A;--sagebg:#E4EEE5;--brick:#A4513C;--brickbg:#F5E3DC;--ser:"Fraunces",Georgia,"Times New Roman",serif;--sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--teal);color:#fff;padding:14px 16px}
-header h1{margin:0;font-size:1.15rem}header p{margin:2px 0 0;font-size:.85rem;opacity:.9}
-nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-nav button{border:1px solid var(--line);background:#fff;padding:8px 12px;border-radius:8px;font:inherit;cursor:pointer;color:var(--ink)}
-nav button[aria-current="true"]{background:var(--teal);color:#fff;border-color:var(--teal)}
-main{max-width:900px;margin:0 auto;padding:16px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
+.wrap{max-width:560px;margin:0 auto;padding:12px 16px 40px}
+nav{position:sticky;top:0;z-index:10;background:rgba(247,243,236,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .pills{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;max-width:560px;margin:0 auto;scrollbar-width:none}
+nav .pills::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font:500 .88rem var(--ser);cursor:pointer}
+nav button[aria-current="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 section{display:none}section.on{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
-h2{margin:.2em 0 .5em;font-size:1.2rem}h3{margin:.8em 0 .3em;font-size:1.02rem}
-label{display:block;font-weight:600;margin:10px 0 3px;font-size:.92rem}
-input,select,textarea{width:100%;padding:9px;border:1px solid #aab5b8;border-radius:8px;font:inherit;background:#fff;color:var(--ink)}
-textarea{min-height:70px}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-button.pri{background:var(--teal);color:#fff;border:0;padding:10px 16px;border-radius:8px;font:inherit;cursor:pointer;margin-top:12px}
-button.sec{background:#fff;color:var(--tealdk);border:1px solid var(--teal);padding:8px 12px;border-radius:8px;font:inherit;cursor:pointer}
-button.dan{background:#fff;color:#8a1c1c;border:1px solid #b44;padding:6px 10px;border-radius:8px;font:inherit;cursor:pointer}
-.note{background:var(--warn);border:1px solid #e6d28a;border-radius:8px;padding:10px;font-size:.9rem;margin-bottom:14px}
-table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-th{background:#e7eeef}.num{text-align:right}
-.tablewrap{overflow-x:auto}
-.quick{display:flex;flex-wrap:wrap;gap:8px}
-.quick button{flex:1 1 120px;padding:12px;border-radius:10px;border:1px solid var(--teal);background:#fff;color:var(--tealdk);font:inherit;font-weight:600;cursor:pointer}
-.small{font-size:.85rem;color:var(--mut)}
-#warnstore{display:none}
-:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
-@media print{header,nav,button,.noprint{display:none!important}section{display:block!important;page-break-after:always}body{background:#fff}}
+.eyebrow{font:500 .72rem/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:14px 0 4px}
+h1{font:400 2.2rem/1.1 var(--ser);margin:0 0 4px;letter-spacing:-.01em}
+h1 em,h2 em{font-style:italic;color:var(--gold)}
+h2{font:400 1.6rem/1.15 var(--ser);margin:6px 0 2px}
+h3{font:600 1.05rem/1.3 var(--ser);margin:0 0 8px}
+.sub{color:var(--mut);font-size:.88rem;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 1px 0 rgba(0,0,0,.02),0 8px 24px -18px rgba(60,40,10,.25)}
+.next{background:var(--ink);color:#fff;border:0}
+.next .eyebrow{color:#cbbfa9;margin-top:0}
+.next .big{font:400 2.6rem/1 var(--ser);margin:6px 0 4px}
+.next .big em{color:#E8C875;font-style:italic}
+.next p{margin:0;color:#e9e1d3;font-size:.92rem}
+.next .due{display:inline-block;background:#E8C875;color:var(--ink);font:600 .78rem var(--sans);padding:3px 10px;border-radius:999px;margin-top:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qbtn{border-radius:16px;padding:14px 12px;font:600 1rem var(--ser);cursor:pointer;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:68px}
+.qbtn small{display:block;font:400 .75rem var(--sans);color:var(--mut);margin-top:2px}
+.qbtn.ok{background:var(--sagebg);border-color:#C9DCCB}
+.qbtn.bad{background:var(--brickbg);border-color:#EBC9BD}
+.qbtn:active{transform:scale(.98)}
+.mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font:500 .82rem var(--sans);cursor:pointer;color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--goldbg);border-color:#E2CC90}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.stat{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font:400 1.6rem/1.1 var(--ser)}
+.stat span{font-size:.74rem;color:var(--mut)}
+.slot{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.slot:first-of-type{border-top:0}
+.slot[hidden]{display:none}
+.slot .t{font:500 .8rem ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mut);width:66px;flex:0 0 auto}
+.slot .l{flex:1;font:500 .98rem var(--ser)}
+.slot .l small{display:block;font:400 .75rem var(--sans);color:var(--mut)}
+.slot.done .l{color:var(--mut);text-decoration:line-through}
+.slot.now .t{color:var(--gold);font-weight:700}
+.tick{width:30px;height:30px;border-radius:50%;border:1.5px solid #CDBFA8;background:transparent;cursor:pointer;flex:0 0 auto;font:600 .9rem var(--sans);color:#fff}
+.slot.done .tick{background:var(--sage);border-color:var(--sage)}
+.slot.meal .tick{border-style:dashed}
+label{display:block;font:600 .84rem var(--sans);margin:12px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #D9CFC0;border-radius:12px;font:16px var(--sans);background:#fff;color:var(--ink)}
+textarea{min-height:72px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.btn{display:inline-block;border:0;border-radius:999px;padding:11px 18px;font:600 .92rem var(--sans);cursor:pointer;background:var(--ink);color:#fff}
+.btn.gold{background:#E8C875;color:var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--brick);border:1px solid #E3B9AC}
+.btn+.btn{margin-left:6px}
+.note{background:#FBF4E4;border:1px solid #EBDDB8;border-radius:14px;padding:12px 14px;font-size:.86rem;color:#5c4b2b;margin:12px 0}
+.small{font-size:.84rem;color:var(--mut)}
+.msg{min-height:1.4em;font-size:.88rem;margin:10px 0 0}
+.msg button{margin-left:8px}
+.insight{padding:12px 0;border-top:1px solid var(--line)}
+.insight:first-of-type{border-top:0}
+.insight b{font:600 1rem var(--ser)}
+.insight p{margin:2px 0 0;font-size:.9rem;color:#4a4038}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:8px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;height:100%}
+.bar i{display:block;width:100%;border-radius:6px 6px 2px 2px}
+.bar .s{background:var(--sage)}.bar .a{background:var(--brick)}
+.bar span{font-size:.68rem;color:var(--mut);margin-top:4px}
+.legend{display:flex;gap:14px;font-size:.78rem;color:var(--mut);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+th{font:600 .74rem var(--sans);color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.tw{overflow-x:auto}
+details summary{cursor:pointer;font:600 .95rem var(--ser);padding:4px 0}
+.tag{display:inline-block;font:600 .7rem var(--sans);padding:2px 8px;border-radius:999px}
+.tag.ok{background:var(--sagebg);color:var(--sage)}.tag.bad{background:var(--brickbg);color:var(--brick)}.tag.n{background:#EFE8DC;color:var(--mut)}
+.guide details{border-top:1px solid var(--line);padding:10px 0}.guide details:first-of-type{border-top:0;padding-top:0}
+.guide summary{font:600 1rem var(--ser);cursor:pointer;list-style:none}.guide summary::-webkit-details-marker{display:none}.guide summary::after{content:"+";float:right;color:var(--gold);font-weight:400}.guide details[open] summary::after{content:"–"}
+.guide ol,.guide ul{margin:8px 0 0;padding-left:20px;font-size:.92rem}.guide li{margin:4px 0}
+.book{display:flex;gap:12px;align-items:center}.book .ic{flex:0 0 46px;height:62px;border-radius:4px 8px 8px 4px;background:linear-gradient(135deg,#2F4F45,#4E7A5A);box-shadow:inset 4px 0 0 rgba(0,0,0,.18)}
+.book p{margin:0;font-size:.9rem}.book a{font-weight:600;color:var(--ink)}
+.person{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.person:first-child{border-top:0}
+#warnstore,#bkbanner{display:none}
+#fridge{display:none}
+#cdlg{position:fixed;inset:0;background:rgba(33,28,23,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px}#cdlg[hidden]{display:none}
+.cbox{background:var(--card);border-radius:18px;padding:18px;max-width:360px;width:100%}.cbox p{font:500 1.05rem var(--ser);margin:0 0 14px}.cbox div{text-align:right}
+:focus-visible{outline:3px solid #E8C875;outline-offset:2px}
+footer{text-align:center;font-size:.75rem;color:var(--mut);margin-top:28px}
+@media (max-width:380px){h1{font-size:1.9rem}.next .big{font-size:2.2rem}}
+@media print{
+ body{background:#fff}
+ body.printfridge nav,body.printfridge .wrap{display:none!important}
+ body.printfridge #fridge{display:block!important;padding:0 10mm;font-size:13pt}
+ body:not(.printfridge) nav,body:not(.printfridge) button,body:not(.printfridge) .noprint{display:none!important}
+ body:not(.printfridge) section{display:block!important;page-break-after:always}
+ .card{box-shadow:none}
+}
+#fridge h1{font-size:28pt}#fridge table{font-size:13pt}#fridge td,#fridge th{padding:6px 4px}
 </style></head><body>
-<header><h1>Potty Problems Solved Companion App</h1>
-<p>Plan, record, review. Your records stay on this device.</p></header>
-<nav id="nav" aria-label="Sections"></nav>
-<main>
-<div class="note" id="bkbanner" style="display:none" role="status"></div>
-<div class="note" id="warnstore">This browser is not letting the app save. Anything you enter will be lost when you close this page. Use Backup to download your records, or try a different browser.</div>
+<nav aria-label="Sections"><div class="pills" id="nav"></div></nav>
+<div class="wrap">
+<div class="note" id="bkbanner" role="status"></div>
+<div class="note" id="warnstore">This browser is not letting the dashboard save. Anything you enter will be lost when you close this page. Use Backup to download your records, or open the link in Safari or Chrome.</div>
 
-<section id="s-today" class="on"><h2>Today</h2>
-<div class="card"><h3>Quick record</h3>
-<p class="small">Tap what just happened. It is saved with the current date and time and the place chosen below. You can fix any entry in the Log.</p>
-<label for="qwhere">Where</label><select id="qwhere"></select>
-<div class="quick" id="quick" style="margin-top:10px"></div>
-<p id="qmsg" role="status" class="small" style="min-height:1.4em;margin:10px 0 0"></p></div>
-<div class="card"><h3>Today so far</h3><div id="todaybox"></div></div>
-<div class="note">General educational tool. It does not diagnose anything and is not veterinary advice. If a dog who was reliable suddenly has accidents, or you see blood, straining, pain, or big changes in thirst or urination, call your veterinarian first.</div></section>
+<!-- HOME -->
+<section id="s-home" class="on">
+ <p class="eyebrow" id="hdate"></p>
+ <h1 id="hgreet"></h1>
+ <p class="sub">Updates every time you open it.</p>
+ <div class="card" id="setupcard" style="display:none">
+  <h3>Set up your puppy's schedule</h3>
+  <p class="small" style="margin:0 0 10px">Tell it your puppy's age, wake-up time and mealtimes. It builds a starting potty schedule in about a minute.</p>
+  <button class="btn gold" type="button" data-go="plan">Build my schedule</button>
+ </div>
+ <div class="card next" id="nextcard"></div>
+ <div class="card">
+  <h3>What just happened?</h3>
+  <div class="grid2" id="quick">
+   <button class="qbtn ok" type="button" data-q="Pee">Peed outside<small>at the potty spot</small></button>
+   <button class="qbtn ok" type="button" data-q="Poop">Pooped outside<small>at the potty spot</small></button>
+   <button class="qbtn bad" type="button" data-q="Accident">Accident<small>inside the house</small></button>
+   <button class="qbtn" type="button" data-q="No result">Tried, nothing<small>no pee or poop</small></button>
+  </div>
+  <div id="accwhere" style="display:none">
+   <label>Where was the accident?</label><div class="mini" id="accplaces"></div>
+  </div>
+  <div class="mini" id="extra">
+   <button class="chip" type="button" data-q="Meal">+ Meal</button>
+   <button class="chip" type="button" data-q="Nap or wake">+ Nap or wake</button>
+   <button class="chip" type="button" data-q="Play">+ Play</button>
+  </div>
+  <div id="whobox" style="display:none"><label>Logged by</label><div class="mini" id="whochips"></div></div>
+  <p class="msg" id="qmsg" role="status"></p>
+ </div>
+ <div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="margin:0">Today</h3><a href="#" data-go="log" class="small">See log</a></div>
+  <div class="stats" id="tstats"></div>
+  <div id="tslots" style="margin-top:8px"></div>
+ </div>
+ <div class="card guide" id="guide">
+  <h3>Quick how-to</h3>
+  <details id="g_trip"><summary>How to do a potty trip</summary><ol>
+   <li>Leash on and go straight to the potty spot. No play on the way.</li>
+   <li>Stand still. Say your cue word once, calmly.</li>
+   <li>Wait 3 to 5 minutes. Keep it boring.</li>
+   <li>The moment they finish, reward right there: treat and praise within 2 seconds.</li>
+   <li>Nothing happened? Go back in, keep your puppy close or in the crate for 10 to 15 minutes, then try again.</li></ol></details>
+  <details id="g_acc"><summary>Caught an accident?</summary><ol>
+   <li>Calmly interrupt (a soft "oops" is enough), then carry or lead your puppy outside to the spot.</li>
+   <li>If they finish outside, reward it.</li>
+   <li>Never scold or rub their nose in it. It teaches them to hide, not to go outside.</li>
+   <li>Clean the spot with an enzyme cleaner so the smell doesn't draw them back.</li>
+   <li>Log it. Your patterns show you when to add a trip.</li></ol></details>
+  <details id="g_found"><summary>Found an old accident?</summary><ul>
+   <li>Just clean it with an enzyme cleaner. Puppies can't connect a later scolding to something they did earlier.</li>
+   <li>Log it with your best guess of the time, then watch more closely around that time tomorrow.</li></ul></details>
+ </div>
+ <div class="card" id="bookhome" style="display:none"></div>
+ <div class="note">General educational tool, not veterinary advice. If a dog who was reliable suddenly has accidents, or you see blood, straining, pain, or big changes in thirst or urination, call your veterinarian first.</div>
+</section>
 
-<section id="s-log"><h2>Log</h2>
-<div class="card"><h3 id="fh">Add an entry</h3>
-<form id="f" autocomplete="off"><div class="row">
-<div><label for="fd">Date</label><input type="date" id="fd" required></div>
-<div><label for="ft">Time</label><input type="time" id="ft" required></div>
-<div><label for="fe">Event</label><select id="fe"></select></div>
-<div><label for="fw">Where</label><select id="fw"></select></div>
-<div><label for="fwa">Watching?</label><select id="fwa"><option value="">Not recorded</option><option>Y</option><option>N</option></select></div></div>
-<label for="fb">What was happening before</label><input id="fb" maxlength="200">
-<label for="fn">Notes</label><textarea id="fn" maxlength="500"></textarea>
-<button class="pri" type="submit" id="fsave">Save entry</button> <button class="sec" type="button" id="fcancel" style="display:none">Cancel edit</button></form></div>
-<div class="card"><h3>All entries</h3><div class="tablewrap"><table id="logt"></table></div></div></section>
+<!-- PLAN -->
+<section id="s-plan">
+ <p class="eyebrow">Your plan</p><h2>The <em>schedule</em></h2>
+ <p class="sub">A starting point built from your puppy's age. Adjust anything, anytime.</p>
+ <div class="card">
+  <div class="row"><div><label for="p_name">Puppy's name</label><input id="p_name" data-k="name" placeholder="Biscuit"></div>
+  <div><label for="p_months">Age in months</label><input id="p_months" data-k="months" type="number" min="1" max="24" inputmode="numeric" placeholder="3"></div></div>
+  <label for="p_breed">Breed</label>
+  <select id="p_breed" data-k="breed"><option value="">Choose a breed</option><option>Beagle</option><option>Chihuahua</option><option>Dachshund</option><option>French Bulldog</option><option>Pomeranian</option><option>Pug</option><option value="other">Another breed or a mix</option></select>
+  <div class="row"><div><label for="p_wake">Wake-up time</label><input id="p_wake" data-k="wake" type="time"></div>
+  <div><label for="p_bed">Bedtime</label><input id="p_bed" data-k="bed" type="time"></div></div>
+  <label>Mealtimes</label>
+  <div class="row3"><input id="p_m1" data-k="meal1" type="time" aria-label="Meal 1"><input id="p_m2" data-k="meal2" type="time" aria-label="Meal 2"><input id="p_m3" data-k="meal3" type="time" aria-label="Meal 3 (optional)"></div>
+  <p class="small" style="margin:4px 0 0">Leave the third one empty if your puppy eats twice a day.</p>
+  <label for="p_int">Potty break while awake</label>
+  <select id="p_int" data-k="interval"><option value="auto">Suggested for my puppy's age</option><option value="1">Every hour</option><option value="1.5">Every 1½ hours</option><option value="2">Every 2 hours</option><option value="3">Every 3 hours</option><option value="4">Every 4 hours</option></select>
+  <p class="small" id="intnote" style="margin:4px 0 0"></p>
+  <label for="p_night">Night break</label>
+  <select id="p_night" data-k="night"><option value="auto">Suggested for my puppy's age</option><option value="yes">Yes, one quiet trip overnight</option><option value="no">No night break</option></select>
+ </div>
+ <div class="card">
+  <h3>Your routine details</h3>
+  <label for="p_spot">Potty spot</label><input id="p_spot" data-k="spot" placeholder="Grass by the back steps">
+  <div class="row"><div><label for="p_cue">Cue word</label><input id="p_cue" data-k="cue" placeholder="Go potty"></div>
+  <div><label for="p_reward">Reward</label><input id="p_reward" data-k="reward" placeholder="Small treat + praise"></div></div>
+  <label for="p_sup">Supervision plan</label><textarea id="p_sup" data-k="sup" placeholder="Leash or gate when I can't watch"></textarea>
+  <p class="small">Saved as you type. Never use punishment, and do not limit water.</p>
+ </div>
+ <div class="card"><h3>Preview</h3><div id="planprev"></div></div>
+ <div class="card" id="bookplan" style="display:none"></div>
+ <div class="note">The age-based breaks are a common starting guideline, not a rule. Every puppy is different, so watch your own records and adjust. Ask your veterinarian if you are unsure what is right for your puppy.</div>
+</section>
 
-<section id="s-sum"><h2>Summary</h2>
-<p class="small">Success = a pee or poop recorded at the chosen potty spot. Accident = any entry with event Accident. An entry is never counted as both. Entries with a missing or invalid date or time are listed as not recorded so the totals still add up.</p>
-<div id="sumbox"></div></section>
+<!-- LOG -->
+<section id="s-log">
+ <p class="eyebrow">Every entry</p><h2>The <em>log</em></h2>
+ <p class="sub">Fix a time, add a note, or add something you forgot.</p>
+ <div class="card"><h3 id="fh">Add an entry</h3>
+ <form id="f" autocomplete="off"><div class="row">
+  <div><label for="fd">Date</label><input type="date" id="fd" required></div>
+  <div><label for="ft">Time</label><input type="time" id="ft" required></div></div>
+  <div class="row"><div><label for="fe">What happened</label><select id="fe"></select></div>
+  <div><label for="fw">Where</label><select id="fw"></select></div></div>
+  <div class="row"><div><label for="fwa">Were you watching?</label><select id="fwa"><option value="">Not recorded</option><option>Y</option><option>N</option></select></div>
+  <div><label for="fby">Logged by</label><input id="fby" maxlength="40"></div></div>
+  <label for="fb">What was happening before</label><input id="fb" maxlength="200">
+  <label for="fn">Notes</label><textarea id="fn" maxlength="500"></textarea>
+  <div style="margin-top:12px"><button class="btn" type="submit">Save entry</button><button class="btn ghost" type="button" id="fcancel" style="display:none">Cancel edit</button></div>
+ </form></div>
+ <div class="card"><h3>All entries</h3><div class="tw"><table id="logt"></table></div></div>
+</section>
 
-<section id="s-plan"><h2>My dog and my routine</h2>
-<div class="card"><div class="row">
-<div><label for="p_name">Dog's name</label><input id="p_name" data-k="name"></div>
-<div><label for="p_age">Age or stage</label><input id="p_age" data-k="age"></div></div>
-<label for="p_spot">Chosen potty spot</label><input id="p_spot" data-k="spot" placeholder="Where you want your dog to go">
-<label for="p_cue">Cue word</label><input id="p_cue" data-k="cue">
-<label for="p_reward">Reward</label><input id="p_reward" data-k="reward">
-<label for="p_prompts">When I will offer a potty trip</label><textarea id="p_prompts" data-k="prompts" placeholder="For example: after waking, after meals, after play"></textarea>
-<label for="p_sup">Supervision plan</label><textarea id="p_sup" data-k="sup"></textarea>
-<label for="p_who">Who is responsible for what</label><textarea id="p_who" data-k="who"></textarea>
-<p class="small">Saved as you type. Keep confinement short and never use punishment. Do not limit water.</p></div></section>
+<!-- PATTERNS -->
+<section id="s-pat">
+ <p class="eyebrow">What your records show</p><h2>Your <em>patterns</em></h2>
+ <p class="sub">Built only from what you have recorded. More records, clearer patterns.</p>
+ <div class="card"><h3>Last 7 days</h3><div id="bars"></div></div>
+ <div class="card"><h3>What stands out</h3><div id="insights"></div></div>
+ <div class="card"><details><summary>Full tables</summary><div id="sumbox"></div></details></div>
+</section>
 
-<section id="s-week"><h2>Weekly review</h2>
-<div class="card"><p class="small">Look at the Summary, then choose one thing to change for the coming week.</p>
-<label for="w_notice">What I noticed</label><textarea id="w_notice" data-w="notice"></textarea>
-<label for="w_change">The one thing I will change</label><textarea id="w_change" data-w="change"></textarea>
-<label for="w_check">How I will know whether it helped</label><textarea id="w_check" data-w="check"></textarea>
-<label for="w_vet">Anything to ask my veterinarian</label><textarea id="w_vet" data-w="vet"></textarea></div></section>
+<!-- HOUSEHOLD -->
+<section id="s-house">
+ <p class="eyebrow">Everyone on the same page</p><h2>The <em>household</em></h2>
+ <p class="sub">Add everyone who takes the puppy out. Each person can tap their name when they log.</p>
+ <div class="card"><h3>People</h3><div id="people"></div>
+  <form id="pf" style="display:flex;gap:8px;margin-top:10px"><input id="pname" placeholder="Name" maxlength="30" aria-label="Name"><button class="btn" type="submit">Add</button></form></div>
+ <div class="card"><h3>Who does what</h3><textarea id="p_who" data-k="who" placeholder="Mornings: Dad. After school: Cole. Bedtime trip: Mom."></textarea></div>
+ <div class="card"><h3>Fridge sheet</h3><p class="small" style="margin:0 0 10px">One printed page with today's schedule, the cue word, the reward and who does what.</p><button class="btn gold" type="button" id="printfridge">Print the fridge sheet</button></div>
+</section>
 
-<section id="s-bk"><h2>Backup and print</h2>
-<div class="card"><h3>Download a backup</h3><p class="small">Saves everything in this app to a file on your device. Do this regularly, because clearing your browser data erases the app's records.</p>
-<p id="lastbk" class="small"></p>
-<button class="pri" id="bexp">Download backup file</button>
-<h3>Download as a spreadsheet (CSV)</h3><p class="small">Opens in Excel or Google Sheets. Good for keeping your own copy or bringing your records to a vet visit. This is not a backup you can restore from.</p><button class="sec" id="bcsv">Download CSV</button>
-<h3>Restore from a backup</h3><input type="file" id="bimp" accept=".json,application/json">
-<h3>Print</h3><button class="sec" id="bprint">Print this page</button>
-<h3>Clear all records</h3><p class="small">Removes everything from this device. This cannot be undone.</p><button class="dan" id="bclear">Clear everything</button>
-<p id="bmsg" role="status" class="small"></p></div>
-<div class="card"><h3>About this app</h3><p class="small">This is a pilot. Records are stored only in this browser on this device. They are not sent anywhere, so they do not sync between devices, and there is no account to recover them. Use the same browser each time.</p></div></section>
-</main>
+<!-- RESET -->
+<section id="s-week">
+ <p class="eyebrow">Once a week</p><h2>The weekly <em>reset</em></h2>
+ <p class="sub">Look at the last 7 days, then change one thing.</p>
+ <div class="card"><div class="stats" id="wstats"></div></div>
+ <div class="card">
+  <label for="w_notice">What I noticed</label><textarea id="w_notice" data-w="notice"></textarea>
+  <label for="w_change">The one thing I will change</label><textarea id="w_change" data-w="change"></textarea>
+  <label for="w_check">How I will know whether it helped</label><textarea id="w_check" data-w="check"></textarea>
+  <label for="w_vet">Anything to ask my veterinarian</label><textarea id="w_vet" data-w="vet"></textarea>
+ </div>
+</section>
+
+<!-- BACKUP -->
+<section id="s-bk">
+ <p class="eyebrow">Keep your records safe</p><h2>Backup &amp; <em>print</em></h2>
+ <p class="sub">Your records live only in this browser on this device.</p>
+ <div class="card"><h3>Download a backup</h3><p class="small">Saves everything to a file on your device. Do this every week or so, because clearing browser data erases the dashboard's records.</p>
+  <p id="lastbk" class="small"></p><button class="btn" id="bexp" type="button">Download backup file</button></div>
+ <div class="card"><h3>Spreadsheet (CSV)</h3><p class="small">Opens in Excel or Google Sheets. Handy for a vet visit. This is not a backup you can restore from.</p><button class="btn ghost" id="bcsv" type="button">Download CSV</button></div>
+ <div class="card"><h3>Restore from a backup</h3><input type="file" id="bimp" accept=".json,application/json"></div>
+ <div class="card"><h3>Print everything</h3><button class="btn ghost" id="bprint" type="button">Print all pages</button></div>
+ <div class="card"><h3>Clear all records</h3><p class="small">Removes everything from this device. This cannot be undone.</p><button class="btn danger" id="bclear" type="button">Clear everything</button></div>
+ <p id="bmsg" role="status" class="msg"></p>
+ <div class="card"><h3>Tip: put it on your home screen</h3><p class="small" style="margin:0">iPhone: tap Share, then Add to Home Screen. Android: tap the ⋮ menu, then Add to Home screen. Always open it the same way so your records stay together.</p></div>
+</section>
+<footer>The Plugged Hub · Practical systems for real life</footer>
+</div>
+<div id="fridge"></div>
+<div id="cdlg" role="dialog" aria-modal="true" aria-labelledby="cmsg" hidden><div class="cbox"><p id="cmsg"></p><div><button class="btn ghost" type="button" id="cno">Cancel</button><button class="btn" type="button" id="cyes">Yes</button></div></div></div>
+
 <script>
 (function(){
 "use strict";
 var EV=["Pee","Poop","Accident","No result","Meal","Nap or wake","Play","Note"];
 var WH=["Chosen potty spot","Other outdoor area","Indoor pad or turf","Kitchen","Living room","Hallway","Bedroom","Bathroom","Other room"];
+var INSIDE=["Kitchen","Living room","Hallway","Bedroom","Bathroom","Other room"];
 var WIN=["12 am to 3 am","3 am to 6 am","6 am to 9 am","9 am to 12 pm","12 pm to 3 pm","3 pm to 6 pm","6 pm to 9 pm","9 pm to 12 am"];
-var KEY="ppsca_v1", mem=null, storeOK=true;
-function load(){var d;try{var s=localStorage.getItem(KEY);d=s?JSON.parse(s):null}catch(e){storeOK=false;d=mem}
- if(!d||typeof d!=="object")d={v:1,events:[],plan:{},week:{}};
- d.events=Array.isArray(d.events)?d.events:[];d.plan=d.plan||{};d.week=d.week||{};if(!d.firstUse)d.firstUse=Date.now();return d}
-var D=load();
-function save(){mem=D;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){storeOK=false}
- document.getElementById("warnstore").style.display=storeOK?"none":"block";renderBk()}
-var DAY=86400000;
-function needsBackup(d,now){var n=d.events.length-(d.backupCount||0);if(d.lastBackup&&n<0)n=d.events.length;if(n<=0)return false;
- var ref=d.lastBackup||d.firstUse||now;return n>=25||(now-ref)>=7*DAY}
-function renderBk(){var b=$("bkbanner"),l=$("lastbk");if(!b||!l)return;
- l.textContent=D.lastBackup?"Last backup: "+new Date(D.lastBackup).toLocaleDateString():"Last backup: never";
- if(needsBackup(D,Date.now())){b.style.display="block";b.innerHTML="Time to back up your records. Records live only in this browser and can be erased if browser data is cleared. Open <b>Backup and print</b> and download a backup file."}else b.style.display="none"}
-try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}
-function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||""))return false;var p=s.split("-").map(Number),t=new Date(Date.UTC(p[0],p[1]-1,p[2]));return t.getUTCFullYear()===p[0]&&t.getUTCMonth()===p[1]-1&&t.getUTCDate()===p[2]}
-function validTime(s){return /^([01]\d|2[0-3]):[0-5]\d$/.test(s||"")}
-function weekStart(s){var p=s.split("-").map(Number),t=new Date(Date.UTC(p[0],p[1]-1,p[2]));var dow=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-dow);return t.toISOString().slice(0,10)}
-function summarize(ev){
- var o={days:0,opps:0,succ:0,acc:0,notrec:0,win:WIN.map(function(w){return{w:w,acc:0,succ:0,opp:0}}),winNR:{acc:0,succ:0,opp:0},
-  where:WH.map(function(w){return{w:w,acc:0}}),whereNR:0,weeks:{},weekNR:{acc:0,opp:0,succ:0},dayset:{}};
- ev.forEach(function(e){
-  var okD=validDate(e.date),okT=validTime(e.time);
-  var isAcc=e.event==="Accident",isPP=e.event==="Pee"||e.event==="Poop",isOpp=isPP||e.event==="No result";
-  var isSucc=isPP&&e.where==="Chosen potty spot";
-  if(okD&&!o.dayset[e.date]){o.dayset[e.date]=1;o.days++}
-  if(isAcc)o.acc++; if(isOpp)o.opps++; if(isSucc)o.succ++;
-  var wi=okT?Math.floor(parseInt(e.time.slice(0,2),10)/3):-1;
-  var b=wi>=0?o.win[wi]:o.winNR;
-  if(isAcc)b.acc++; if(isSucc)b.succ++; if(isOpp)b.opp++;
-  if(isAcc){var k=WH.indexOf(e.where);if(k>=0)o.where[k].acc++;else o.whereNR++}
-  var wk=okD?weekStart(e.date):null; var wb;
-  if(wk){wb=o.weeks[wk]||(o.weeks[wk]={acc:0,opp:0,succ:0})}else wb=o.weekNR;
-  if(isAcc)wb.acc++; if(isOpp)wb.opp++; if(isSucc)wb.succ++;
- });return o}
+var KEY="ppsca_v1",mem=null,storeOK=true,DAY=86400000;
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function opts(el,arr){el.innerHTML=arr.map(function(a){return"<option>"+esc(a)+"</option>"}).join("")}
-var tabs=[["today","Today"],["log","Log"],["sum","Summary"],["plan","Routine"],["week","Weekly review"],["bk","Backup and print"]];
-function show(id){lastQ=null;if($("qmsg"))$("qmsg").textContent="";tabs.forEach(function(t){$("s-"+t[0]).classList.toggle("on",t[0]===id)});
- Array.prototype.forEach.call($("nav").children,function(b){b.setAttribute("aria-current",b.dataset.t===id?"true":"false")});
- if(id==="sum")renderSum();if(id==="log")renderLog();if(id==="today")renderToday()}
-$("nav").innerHTML=tabs.map(function(t){return'<button type="button" data-t="'+t[0]+'">'+t[1]+"</button>"}).join("");
-$("nav").addEventListener("click",function(e){if(e.target.dataset.t)show(e.target.dataset.t)});
-opts($("fe"),EV);opts($("fw"),WH);opts($("qwhere"),WH);
+function load(){var d;try{var s=localStorage.getItem(KEY);d=s?JSON.parse(s):null}catch(e){storeOK=false;d=mem}
+ if(!d||typeof d!=="object")d={v:1,events:[],plan:{},week:{}};
+ d.events=Array.isArray(d.events)?d.events:[];d.plan=d.plan&&typeof d.plan==="object"?d.plan:{};d.week=d.week&&typeof d.week==="object"?d.week:{};
+ d.people=Array.isArray(d.people)?d.people:[];d.checks=d.checks&&typeof d.checks==="object"?d.checks:{};
+ if(!d.firstUse)d.firstUse=Date.now();
+ // carry over the old free-text age into months when it is a plain number
+ if(!d.plan.months&&d.plan.age&&/^\s*\d{1,2}\s*(m|mo|mos|month|months)?\s*$/i.test(d.plan.age))d.plan.months=String(parseInt(d.plan.age,10));
+ return d}
+var D=load();
+function save(){mem=D;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){storeOK=false}
+ $("warnstore").style.display=storeOK?"none":"block";renderBk()}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}
+
+function ask(msg,cb){$("cmsg").textContent=msg;$("cdlg").hidden=false;$("cyes").focus();
+ function done(ok){$("cdlg").hidden=true;$("cyes").onclick=$("cno").onclick=null;if(ok)cb()}
+ $("cyes").onclick=function(){done(true)};$("cno").onclick=function(){done(false)}}
+/* ---------- time helpers ---------- */
 function pad(n){return(n<10?"0":"")+n}
-function nowParts(){var d=new Date();return{date:d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()),time:pad(d.getHours())+":"+pad(d.getMinutes())}}
-$("quick").innerHTML=["Pee","Poop","Accident","No result"].map(function(e){return'<button type="button" data-q="'+e+'">'+e+"</button>"}).join("");
+function nowParts(){var d=new Date();return{date:ymd(d),time:pad(d.getHours())+":"+pad(d.getMinutes()),min:d.getHours()*60+d.getMinutes()}}
+function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+function toMin(s){if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(s||""))return null;return parseInt(s.slice(0,2),10)*60+parseInt(s.slice(3),10)}
+function fromMin(m){m=((m%1440)+1440)%1440;return pad(Math.floor(m/60))+":"+pad(m%60)}
+function fmt12(m){m=((m%1440)+1440)%1440;var h=Math.floor(m/60),mm=m%60,ap=h<12?"AM":"PM",h12=h%12===0?12:h%12;return h12+":"+pad(mm)+" "+ap}
+function fmtHM(s){var m=toMin(s);return m==null?esc(s):fmt12(m)}
+function dur(m){if(m<60)return m+" min";var h=Math.floor(m/60),r=m%60;return h+" hr"+(r?" "+r+" min":"")}
+function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||""))return false;var p=s.split("-").map(Number),t=new Date(Date.UTC(p[0],p[1]-1,p[2]));return t.getUTCFullYear()===p[0]&&t.getUTCMonth()===p[1]-1&&t.getUTCDate()===p[2]}
+function validTime(s){return toMin(s)!=null}
+function weekStart(s){var p=s.split("-").map(Number),t=new Date(Date.UTC(p[0],p[1]-1,p[2]));var dow=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-dow);return t.toISOString().slice(0,10)}
+function daysBack(n){var out=[],d=new Date();d.setHours(12,0,0,0);for(var i=n-1;i>=0;i--){var x=new Date(d.getTime()-i*DAY);out.push(ymd(x))}return out}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-$("quick").addEventListener("click",function(e){var q=e.target.dataset.q;if(!q)return;var n=nowParts();
- var rid=uid();D.events.push({id:rid,date:n.date,time:n.time,event:q,where:$("qwhere").value,before:"",watched:"",notes:""});save();renderToday();lastQ=rid;
- $("qmsg").innerHTML="Recorded "+esc(q)+" at "+esc(n.time)+'. <button type="button" class="sec" id="qundo">Undo</button>'});
-var lastQ=null;
-$("qmsg").addEventListener("click",function(e){if(e.target.id!=="qundo"||!lastQ)return;var id=lastQ;lastQ=null;D.events=D.events.filter(function(v){return v.id!==id});save();renderToday();$("qmsg").textContent="Last entry removed."});
-function sortEv(){return D.events.slice().sort(function(a,b){return((a.date||"")+(a.time||"")).localeCompare((b.date||"")+(b.time||""))})}
-function renderToday(){var n=nowParts().date,t=D.events.filter(function(e){return e.date===n});var s=summarize(t);
- $("todaybox").innerHTML=t.length?"<p>Successes at the chosen spot: <b>"+s.succ+"</b>. Accidents: <b>"+s.acc+"</b>. Entries today: <b>"+t.length+"</b>.</p>":"<p class='small'>Nothing recorded yet today.</p>"}
+function isSucc(e){return(e.event==="Pee"||e.event==="Poop")&&e.where==="Chosen potty spot"}
+function isAcc(e){return e.event==="Accident"}
+
+/* ---------- schedule ---------- */
+function months(){var m=parseFloat(D.plan.months);return isFinite(m)&&m>0?m:null}
+function autoInterval(m){if(m==null)return 2;if(m<=3)return 1;if(m<=4)return 2;if(m<=6)return 3;return 4}
+function interval(){var v=D.plan.interval;if(v&&v!=="auto"){var n=parseFloat(v);if(isFinite(n)&&n>0)return n}return autoInterval(months())}
+function nightOn(){var v=D.plan.night;if(v==="yes")return true;if(v==="no")return false;var m=months();return m!=null&&m<=4}
+function planReady(){return toMin(D.plan.wake)!=null&&toMin(D.plan.bed)!=null}
+function buildSchedule(){
+ if(!planReady())return[];
+ var wake=toMin(D.plan.wake),bed=toMin(D.plan.bed);if(bed<=wake)bed+=1440;
+ var out=[],potty=[];
+ function add(m,label,kind,id,note){out.push({m:m,t:fromMin(m),label:label,kind:kind,id:id,note:note||""});if(kind==="potty")potty.push(m)}
+ add(wake,"Wake up, straight outside","potty","wake","Before food or play");
+ [D.plan.meal1,D.plan.meal2,D.plan.meal3].forEach(function(s,i){var m=toMin(s);if(m==null)return;if(m<wake)m+=1440;if(m>bed)return;
+  add(m,"Meal "+(i+1),"meal","meal"+(i+1));add(Math.min(m+15,bed),"Potty after meal "+(i+1),"potty","after"+(i+1),"About 15 minutes after eating")});
+ add(bed,"Last trip before bed","potty","bed","Then lights out");
+ var step=Math.round(interval()*60);
+ for(var t=wake+step;t<bed-20;t+=step){var close=potty.some(function(p){return Math.abs(p-t)<30});if(!close)add(t,"Potty break","potty","b"+fromMin(t).replace(":",""))}
+ if(nightOn()){var nw=wake+1440,mid=Math.round((bed+nw)/2);add(mid,"Night break","potty","night","Quiet and boring, straight back to bed")}
+ out.sort(function(a,b){return a.m-b.m});return out}
+function minsSinceWake(nowMin){var w=toMin(D.plan.wake);if(w==null)return nowMin;var x=nowMin-w;return x<0?x+1440:x}
+
+/* ---------- nav ---------- */
+var tabs=[["home","Home"],["plan","Schedule"],["log","Log"],["pat","Patterns"],["house","Household"],["week","Weekly reset"],["bk","Backup"]];
+$("nav").innerHTML=tabs.map(function(t){return'<button type="button" data-t="'+t[0]+'">'+t[1]+"</button>"}).join("");
+function show(id){lastQ=null;$("qmsg").textContent="";tabs.forEach(function(t){$("s-"+t[0]).classList.toggle("on",t[0]===id)});
+ Array.prototype.forEach.call($("nav").children,function(b){b.setAttribute("aria-current",b.dataset.t===id?"true":"false")});
+ if(id==="home")renderHome();if(id==="plan")renderPlan();if(id==="log")renderLog();if(id==="pat")renderPat();if(id==="house")renderHouse();if(id==="week")renderWeek();
+ window.scrollTo(0,0)}
+$("nav").addEventListener("click",function(e){var b=e.target.closest("button");if(b&&b.dataset.t)show(b.dataset.t)});
+document.addEventListener("click",function(e){var a=e.target.closest("[data-go]");if(a){e.preventDefault();show(a.dataset.go)}});
+
+/* ---------- home ---------- */
+function greeting(){var h=new Date().getHours();return h<12?"Good morning,":h<17?"Good afternoon,":"Good evening,"}
+function renderHome(){
+ var n=nowParts(),name=(D.plan.name||"").trim();
+ $("hdate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
+ $("hgreet").innerHTML=esc(greeting())+"<br><em>"+(name?esc(name):"little one")+"</em>";
+ $("setupcard").style.display=planReady()?"none":"block";
+ renderNext(n);renderTodayStats(n);renderSlots(n);renderWho();renderBooks()}
+function lastSuccessToday(dt){var t=D.events.filter(function(e){return e.date===dt&&isSucc(e)&&validTime(e.time)}).sort(function(a,b){return a.time.localeCompare(b.time)});return t.length?t[t.length-1]:null}
+function renderNext(n){
+ var el=$("nextcard"),sched=buildSchedule(),ck=D.checks[n.date]||{},last=lastSuccessToday(n.date),h="";
+ var lastTxt=last?"Last success outside: "+fmtHM(last.time)+" ("+dur(Math.max(0,n.min-toMin(last.time)))+" ago)":"No success outside recorded yet today";
+ if(!sched.length){
+  h='<p class="eyebrow">Next potty break</p><div class="big"><em>Set your schedule</em></div><p>'+esc(lastTxt)+'</p>';
+  el.innerHTML=h;return}
+ var cur=minsSinceWake(n.min),wake=toMin(D.plan.wake),pending=sched.filter(function(s){return s.kind==="potty"&&!ck[s.id]});
+ var rel=pending.map(function(s){return{s:s,r:s.m-wake}});
+ var overdue=rel.filter(function(x){return x.r<=cur&&cur-x.r<=90});
+ var upcoming=rel.filter(function(x){return x.r>cur}).sort(function(a,b){return a.r-b.r});
+ var gap=Math.round(interval()*60),dueByGap=last&&(n.min-toMin(last.time))>=gap;
+ if(overdue.length){var o=overdue[overdue.length-1];
+  h='<p class="eyebrow">Potty break</p><div class="big"><em>Now</em></div><p>'+esc(o.s.label)+" was due at "+fmt12(o.s.m)+'.</p><span class="due">Take '+(D.plan.name?esc(D.plan.name):"your puppy")+" out, then tap a button below</span><p style='margin-top:8px'><a href='#g_trip' id='seetrip' style='color:#E8C875'>How to do a potty trip</a></p>"}
+ else if(upcoming.length){var u=upcoming[0],inM=u.r-cur;
+  h='<p class="eyebrow">Next potty break</p><div class="big">'+fmt12(u.s.m).replace(/ (AM|PM)/,' <em>$1</em>')+'</div><p>'+esc(u.s.label)+" · in "+dur(inM)+"</p>";
+  if(dueByGap)h+='<span class="due">It has been '+dur(n.min-toMin(last.time))+" since the last success. A trip now is a good idea.</span>"}
+ else{h='<p class="eyebrow">Today</p><div class="big"><em>All done</em></div><p>Every scheduled trip is checked off. Nice work.</p>'}
+ h+='<p style="margin-top:10px;font-size:.84rem;color:#cbbfa9">'+esc(lastTxt)+"</p>";
+ el.innerHTML=h}
+function renderTodayStats(n){var t=D.events.filter(function(e){return e.date===n.date});
+ var s=t.filter(isSucc).length,a=t.filter(isAcc).length,rate=(s+a)?Math.round(100*s/(s+a))+"%":"–";
+ $("tstats").innerHTML='<div class="stat"><b>'+s+'</b><span>outside</span></div><div class="stat"><b>'+a+'</b><span>accidents</span></div><div class="stat"><b>'+rate+'</b><span>success rate</span></div>'}
+function renderSlots(n){var sched=buildSchedule(),ck=D.checks[n.date]||{};
+ if(!sched.length){$("tslots").innerHTML='<p class="small">Your checklist appears here once your schedule is set.</p>';return}
+ var cur=minsSinceWake(n.min),wake=toMin(D.plan.wake),firstOpen=null;
+ sched.forEach(function(s){if(firstOpen===null&&!ck[s.id]&&s.m-wake>=cur-30)firstOpen=s.id});
+ var past=0;
+ $("tslots").innerHTML=sched.map(function(s){var done=!!ck[s.id],isPast=(s.m-wake)<cur-60&&!showPast;if(isPast)past++;
+  return'<div class="slot'+(done?" done":"")+(s.kind==="meal"?" meal":"")+(s.id===firstOpen?" now":"")+'"'+(isPast?' hidden':'')+'><span class="t">'+fmt12(s.m)+'</span><span class="l">'+esc(s.label)+(s.note?"<small>"+esc(s.note)+"</small>":"")+'</span><button class="tick" type="button" data-ck="'+s.id+'" aria-label="Mark '+esc(s.label)+' done" aria-pressed="'+done+'">'+(done?"✓":"")+"</button></div>"}).join("");
+ if(past)$("tslots").insertAdjacentHTML("afterbegin",'<button class="chip" type="button" id="showpast" style="margin:4px 0 6px">Show '+past+' earlier</button>');
+ else if(showPast)$("tslots").insertAdjacentHTML("afterbegin",'<button class="chip" type="button" id="showpast" style="margin:4px 0 6px">Hide earlier</button>')}
+var showPast=false;
+$("tslots").addEventListener("click",function(e){if(e.target.id==="showpast"){showPast=!showPast;renderSlots(nowParts());return}var b=e.target.closest("[data-ck]");if(!b)return;var d=nowParts().date;D.checks[d]=D.checks[d]||{};
+ if(D.checks[d][b.dataset.ck])delete D.checks[d][b.dataset.ck];else D.checks[d][b.dataset.ck]=1;pruneChecks();save();renderHome()});
+function pruneChecks(){var keep=daysBack(60);Object.keys(D.checks).forEach(function(k){if(keep.indexOf(k)<0)delete D.checks[k]})}
+function autoCheck(n){var sched=buildSchedule();if(!sched.length)return;var wake=toMin(D.plan.wake),cur=minsSinceWake(n.min);D.checks[n.date]=D.checks[n.date]||{};var ck=D.checks[n.date];
+ var best=null,bd=1e9;sched.forEach(function(s){if(s.kind!=="potty"||ck[s.id])return;var d=Math.abs((s.m-wake)-cur);if(d<=45&&d<bd){bd=d;best=s}});
+ if(best){ck[best.id]=1;return best}return null}
+
+/* quick log */
+var me=null,pendingAcc=false,lastQ=null,lastAuto=null;
+$("accplaces").innerHTML=INSIDE.map(function(w){return'<button class="chip" type="button" data-place="'+esc(w)+'">'+esc(w)+"</button>"}).join("");
+function logEvent(ev,where){var n=nowParts(),rid=uid();
+ D.events.push({id:rid,date:n.date,time:n.time,event:ev,where:where,before:"",watched:"",notes:"",by:me||""});
+ var auto=null;if(ev==="Pee"||ev==="Poop"||ev==="No result")auto=autoCheck(n);
+ lastQ=rid;lastAuto=auto?{date:n.date,id:auto.id}:null;save();renderHome();
+ var label={"Pee":"Peed outside","Poop":"Pooped outside","Accident":"Accident ("+where+")","No result":"Tried, nothing","Meal":"Meal","Nap or wake":"Nap or wake","Play":"Play"}[ev]||ev;
+ $("qmsg").innerHTML="Recorded <b>"+esc(label)+"</b> at "+fmt12(n.min)+(auto?" · checked off “"+esc(auto.label)+"”":"")+'. <button type="button" class="chip" id="qundo">Undo</button>'}
+$("quick").addEventListener("click",function(e){var b=e.target.closest("[data-q]");if(!b)return;var q=b.dataset.q;
+ if(q==="Accident"){pendingAcc=!pendingAcc;$("accwhere").style.display=pendingAcc?"block":"none";$("qmsg").textContent=pendingAcc?"Tap where it happened.":"";return}
+ pendingAcc=false;$("accwhere").style.display="none";
+ logEvent(q,q==="No result"?"Chosen potty spot":"Chosen potty spot")});
+$("accplaces").addEventListener("click",function(e){var b=e.target.closest("[data-place]");if(!b)return;pendingAcc=false;$("accwhere").style.display="none";logEvent("Accident",b.dataset.place);
+ $("qmsg").insertAdjacentHTML("beforeend",' <a href="#g_acc" id="seeacc">What to do now</a>')});
+document.addEventListener("click",function(e){if(e.target.id==="seeacc"||e.target.id==="seetrip"){e.preventDefault();var d=$(e.target.id==="seeacc"?"g_acc":"g_trip");d.open=true;d.scrollIntoView({behavior:"smooth",block:"center"})}});
+$("extra").addEventListener("click",function(e){var b=e.target.closest("[data-q]");if(!b)return;logEvent(b.dataset.q,"")});
+$("qmsg").addEventListener("click",function(e){if(e.target.id!=="qundo"||!lastQ)return;var id=lastQ;lastQ=null;
+ D.events=D.events.filter(function(v){return v.id!==id});if(lastAuto&&D.checks[lastAuto.date])delete D.checks[lastAuto.date][lastAuto.id];lastAuto=null;save();renderHome();$("qmsg").textContent="Last entry removed."});
+function renderWho(){if(!D.people.length){$("whobox").style.display="none";me=null;return}
+ $("whobox").style.display="block";if(me&&D.people.indexOf(me)<0)me=null;
+ $("whochips").innerHTML=D.people.map(function(p){return'<button class="chip" type="button" data-me="'+esc(p)+'" aria-pressed="'+(p===me)+'">'+esc(p)+"</button>"}).join("")}
+$("whochips").addEventListener("click",function(e){var b=e.target.closest("[data-me]");if(!b)return;me=me===b.dataset.me?null:b.dataset.me;try{sessionStorage.setItem("ppme",me||"")}catch(x){}renderWho()});
+try{me=sessionStorage.getItem("ppme")||null}catch(x){}
+
+/* ---------- breed books ---------- */
+var BOOKS={"Beagle":["Beagle Potty Problems Solved","B0H5HY25SP","Beagles"],"Chihuahua":["Chihuahua Potty Problems Solved","B0H54L6CG8","Chihuahuas"],"Dachshund":["Dachshund Potty Problems Solved","B0H5G8V87C","Dachshunds"],
+ "French Bulldog":["Frenchie Potty Problems Solved","B0GQP4J8SS","French Bulldogs"],"Pomeranian":["Pomeranian Potty Problems Solved","B0H5HV2KSL","Pomeranians"],"Pug":["Pug Potty Problems Solved","B0H4X4JG3Z","Pugs"]};
+function bookHTML(){var b=BOOKS[D.plan.breed];if(!b)return"";
+ return'<div class="book"><span class="ic" aria-hidden="true"></span><p>'+esc(b[2])+' have their own housebreaking quirks. For breed-specific help, read <a href="https://www.amazon.com/dp/'+b[1]+'" target="_blank" rel="noopener">'+esc(b[0])+'</a> (Kindle and paperback on Amazon).</p></div>'}
+function renderBooks(){var h=bookHTML();["bookhome","bookplan"].forEach(function(id){$(id).innerHTML=h;$(id).style.display=h?"block":"none"})}
+/* ---------- plan ---------- */
+function bindText(sel,attr,obj,after){Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){var k=el.dataset[attr];var v=D[obj][k];
+ if(el.tagName==="SELECT"){el.value=v||(el.querySelector('option[value="auto"]')?"auto":"")}else el.value=v||"";
+ el.addEventListener(el.tagName==="SELECT"?"change":"input",function(){D[obj][k]=el.value;save();if(after)after()})})}
+function renderPlan(){renderBooks();var m=months(),iv=autoInterval(m);
+ $("intnote").textContent=m!=null?"Suggested for "+m+" month"+(m===1?"":"s")+": every "+(iv===1?"hour":iv+" hours")+" while awake, plus after waking, meals, naps and play.":"Add your puppy's age to see a suggestion.";
+ var s=buildSchedule();
+ $("planprev").innerHTML=s.length?s.map(function(x){return'<div class="slot'+(x.kind==="meal"?" meal":"")+'"><span class="t">'+fmt12(x.m)+'</span><span class="l">'+esc(x.label)+(x.note?"<small>"+esc(x.note)+"</small>":"")+"</span></div>"}).join("")+'<p class="small" style="margin:10px 0 0">Also take your puppy out after naps, after play and after any excitement, even when it is not on the list.</p>':'<p class="small">Add a wake-up time and a bedtime to see the schedule.</p>'}
+bindText("#s-plan [data-k]","k","plan",renderPlan);bindText("#p_who","k","plan");bindText("[data-w]","w","week");
+
+/* ---------- log ---------- */
+function opts(el,arr){el.innerHTML=arr.map(function(a){return"<option>"+esc(a)+"</option>"}).join("")}
+opts($("fe"),EV);opts($("fw"),[""].concat(WH));$("fw").options[0].textContent="Not recorded";
 var editId=null;
-function resetForm(){editId=null;var n=nowParts();$("fd").value=n.date;$("ft").value=n.time;$("fe").selectedIndex=0;$("fw").selectedIndex=0;$("fwa").value="";$("fb").value="";$("fn").value="";$("fh").textContent="Add an entry";$("fcancel").style.display="none"}
+function resetForm(){editId=null;var n=nowParts();$("fd").value=n.date;$("ft").value=n.time;$("fe").selectedIndex=0;$("fw").value="Chosen potty spot";$("fwa").value="";$("fb").value="";$("fn").value="";$("fby").value=me||"";$("fh").textContent="Add an entry";$("fcancel").style.display="none"}
 $("f").addEventListener("submit",function(e){e.preventDefault();
- var rec={date:$("fd").value,time:$("ft").value,event:$("fe").value,where:$("fw").value,before:$("fb").value,watched:$("fwa").value,notes:$("fn").value};
+ var rec={date:$("fd").value,time:$("ft").value,event:$("fe").value,where:$("fw").value,before:$("fb").value,watched:$("fwa").value,notes:$("fn").value,by:$("fby").value};
  if(editId){D.events=D.events.map(function(x){return x.id===editId?Object.assign({id:editId},rec):x})}else{rec.id=uid();D.events.push(rec)}
  save();resetForm();renderLog()});
 $("fcancel").addEventListener("click",resetForm);
+function sortEv(ev){return(ev||D.events).slice().sort(function(a,b){return((a.date||"")+(a.time||"")).localeCompare((b.date||"")+(b.time||""))})}
+function tag(e){return isSucc(e)?'<span class="tag ok">'+esc(e.event)+"</span>":isAcc(e)?'<span class="tag bad">Accident</span>':'<span class="tag n">'+esc(e.event)+"</span>"}
 function renderLog(){var ev=sortEv().reverse();
- $("logt").innerHTML="<thead><tr><th>Date</th><th>Time</th><th>Event</th><th>Where</th><th>Before</th><th>Notes</th><th></th></tr></thead><tbody>"+
- (ev.length?ev.map(function(e){return"<tr><td>"+esc(e.date)+"</td><td>"+esc(e.time)+"</td><td>"+esc(e.event)+"</td><td>"+esc(e.where)+"</td><td>"+esc(e.before)+"</td><td>"+esc(e.notes)+'</td><td class="noprint"><button class="sec" data-ed="'+e.id+'">Edit</button> <button class="dan" data-dl="'+e.id+'">Delete</button></td></tr>'}).join(""):'<tr><td colspan="7">No entries yet.</td></tr>')+"</tbody>"}
-$("logt").addEventListener("click",function(e){var id=e.target.dataset.ed,dl=e.target.dataset.dl;
- if(id){var x=D.events.filter(function(v){return v.id===id})[0];if(!x)return;editId=id;$("fd").value=x.date;$("ft").value=x.time;$("fe").value=x.event;$("fw").value=x.where;$("fwa").value=x.watched||"";$("fb").value=x.before||"";$("fn").value=x.notes||"";$("fh").textContent="Edit entry";$("fcancel").style.display="inline-block";$("fd").scrollIntoView()}
- if(dl&&confirmDel()){D.events=D.events.filter(function(v){return v.id!==dl});save();renderLog()}});
-function confirmDel(){return window.confirm("Delete this entry?")}
-function tbl(h,rows){return'<div class="tablewrap"><table><thead><tr>'+h.map(function(x,i){return"<th"+(i?' class="num"':"")+">"+x+"</th>"}).join("")+"</tr></thead><tbody>"+rows.map(function(r){return"<tr>"+r.map(function(c,i){return"<td"+(i?' class="num"':"")+">"+c+"</td>"}).join("")+"</tr>"}).join("")+"</tbody></table></div>"}
-function renderSum(){var s=summarize(D.events);var h='<div class="card"><h3>Overall</h3>'+tbl(["Measure","Count"],[["Entries",D.events.length],["Days with records",s.days],["Potty opportunities (pee, poop, no result)",s.opps],["Successes at the chosen spot",s.succ],["Accidents",s.acc]])+"</div>";
- h+='<div class="card"><h3>By time of day</h3>'+tbl(["Time window","Accidents","Successes","Opportunities"],s.win.map(function(w){return[w.w,w.acc,w.succ,w.opp]}).concat([["Time not recorded or invalid",s.winNR.acc,s.winNR.succ,s.winNR.opp]]))+"</div>";
- h+='<div class="card"><h3>Accidents by place</h3>'+tbl(["Where","Accidents"],s.where.map(function(w){return[esc(w.w),w.acc]}).concat([["Where not recorded or not on the list",s.whereNR]]))+"</div>";
- var wk=Object.keys(s.weeks).sort();
- h+='<div class="card"><h3>By week (weeks start Monday)</h3>'+tbl(["Week starting","Accidents","Opportunities","Successes"],wk.map(function(k){var w=s.weeks[k];return[k,w.acc,w.opp,w.succ]}).concat([["Date not recorded or invalid",s.weekNR.acc,s.weekNR.opp,s.weekNR.succ]]))+"</div>";
- $("sumbox").innerHTML=h}
-function bindText(sel,attr,obj){Array.prototype.forEach.call(document.querySelectorAll(sel),function(el){el.value=D[obj][el.dataset[attr]]||"";el.addEventListener("input",function(){D[obj][el.dataset[attr]]=el.value;save()})})}
-bindText("[data-k]","k","plan");bindText("[data-w]","w","week");
-$("bexp").addEventListener("click",function(){var blob=new Blob([JSON.stringify(D,null,1)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="potty-companion-backup-"+nowParts().date+".json";document.body.appendChild(a);a.click();a.remove();D.lastBackup=Date.now();D.backupCount=D.events.length;save();$("bmsg").textContent="Backup downloaded."});
+ $("logt").innerHTML="<thead><tr><th>When</th><th>What</th><th>Where</th><th>Notes</th><th></th></tr></thead><tbody>"+
+ (ev.length?ev.map(function(e){return"<tr><td>"+esc(e.date)+"<br><span class='small'>"+fmtHM(e.time)+"</span></td><td>"+tag(e)+(e.by?"<br><span class='small'>"+esc(e.by)+"</span>":"")+"</td><td>"+esc(e.where)+"</td><td>"+esc(e.before)+(e.before&&e.notes?"<br>":"")+esc(e.notes)+'</td><td class="noprint" style="white-space:nowrap"><button class="chip" data-ed="'+esc(e.id)+'">Edit</button> <button class="chip" data-dl="'+esc(e.id)+'">Delete</button></td></tr>'}).join(""):'<tr><td colspan="5" class="small">No entries yet. Use the buttons on Home to start.</td></tr>')+"</tbody>"}
+$("logt").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var id=b.dataset.ed,dl=b.dataset.dl;
+ if(id){var x=D.events.filter(function(v){return v.id===id})[0];if(!x)return;editId=id;$("fd").value=x.date;$("ft").value=x.time;$("fe").value=x.event;$("fw").value=x.where||"";$("fwa").value=x.watched||"";$("fb").value=x.before||"";$("fn").value=x.notes||"";$("fby").value=x.by||"";$("fh").textContent="Edit entry";$("fcancel").style.display="inline-block";$("f").scrollIntoView({behavior:"smooth"})}
+ if(dl)ask("Delete this entry?",function(){D.events=D.events.filter(function(v){return v.id!==dl});save();renderLog()})});
+
+/* ---------- patterns ---------- */
+function summarize(ev){
+ var o={days:0,opps:0,succ:0,acc:0,win:WIN.map(function(w){return{w:w,acc:0,succ:0,opp:0}}),winNR:{acc:0,succ:0,opp:0},
+  where:WH.map(function(w){return{w:w,acc:0}}),whereNR:0,weeks:{},weekNR:{acc:0,opp:0,succ:0},dayset:{}};
+ ev.forEach(function(e){var okD=validDate(e.date),okT=validTime(e.time);
+  var a=isAcc(e),pp=e.event==="Pee"||e.event==="Poop",opp=pp||e.event==="No result",s=isSucc(e);
+  if(okD&&!o.dayset[e.date]){o.dayset[e.date]=1;o.days++}
+  if(a)o.acc++;if(opp)o.opps++;if(s)o.succ++;
+  var wi=okT?Math.floor(parseInt(e.time.slice(0,2),10)/3):-1,b=wi>=0?o.win[wi]:o.winNR;if(a)b.acc++;if(s)b.succ++;if(opp)b.opp++;
+  if(a){var k=WH.indexOf(e.where);if(k>=0)o.where[k].acc++;else o.whereNR++}
+  var wk=okD?weekStart(e.date):null,wb=wk?(o.weeks[wk]||(o.weeks[wk]={acc:0,opp:0,succ:0})):o.weekNR;if(a)wb.acc++;if(opp)wb.opp++;if(s)wb.succ++});
+ return o}
+function tbl(h,rows){return'<div class="tw"><table><thead><tr>'+h.map(function(x){return"<th>"+x+"</th>"}).join("")+"</tr></thead><tbody>"+rows.map(function(r){return"<tr>"+r.map(function(c){return"<td>"+c+"</td>"}).join("")+"</tr>"}).join("")+"</tbody></table></div>"}
+function mealsOn(date){var m=D.events.filter(function(e){return e.date===date&&e.event==="Meal"&&validTime(e.time)}).map(function(e){return toMin(e.time)});
+ if(!m.length)[D.plan.meal1,D.plan.meal2,D.plan.meal3].forEach(function(s){var x=toMin(s);if(x!=null)m.push(x)});return m}
+function insights(ev){var out=[],s=summarize(ev),total=s.succ+s.acc;
+ if(total<5){out.push(["Keep recording","Patterns show up after about a week of taps. You have "+total+" outside or accident record"+(total===1?"":"s")+" in the last 7 days."]);return out}
+ out.push(["Success rate: "+Math.round(100*s.succ/total)+"%",s.succ+" times outside at the potty spot and "+s.acc+" accident"+(s.acc===1?"":"s")+" inside in the last 7 days of records."]);
+ var w=s.win.slice().sort(function(a,b){return b.acc-a.acc})[0];
+ if(w&&w.acc>=2)out.push(["Most accidents: "+w.w,w.acc+" of "+s.acc+" accidents happened in this window. Try adding a potty break just before it."]);
+ var pl=s.where.slice().sort(function(a,b){return b.acc-a.acc})[0];
+ if(pl&&pl.acc>=2)out.push(["Most common spot: "+pl.w,pl.acc+" of "+s.acc+" accidents happened here. Closer supervision, a gate, or a thorough clean with an enzyme cleaner can help."]);
+ var after=0;ev.filter(isAcc).forEach(function(e){var t=toMin(e.time);if(t==null)return;if(mealsOn(e.date).some(function(m){return t-m>=0&&t-m<=60}))after++});
+ if(s.acc>=2&&after>=2)out.push(["After meals",after+" of "+s.acc+" accidents came within an hour after a meal. A trip 10 to 15 minutes after eating may help."]);
+ var nr=ev.filter(function(e){return e.event==="No result"}).length;
+ if(nr>=3)out.push(["Tried, nothing: "+nr+" times","That is normal. Give it a few calm minutes at the spot, then try again soon after."]);
+ if(s.acc===0)out.push(["No accidents recorded","Zero accidents in the last 7 days of records."]);
+ return out}
+function renderPat(){var days=daysBack(7),ev=D.events.filter(function(e){return days.indexOf(e.date)>=0});
+ var per=days.map(function(d){var t=D.events.filter(function(e){return e.date===d});return{d:d,s:t.filter(isSucc).length,a:t.filter(isAcc).length}});
+ var mx=Math.max.apply(null,per.map(function(p){return p.s+p.a}).concat([1]));
+ $("bars").innerHTML='<div class="bars">'+per.map(function(p){var lab=new Date(p.d+"T12:00:00").toLocaleDateString(undefined,{weekday:"narrow"});
+  return'<div class="bar" title="'+p.d+": "+p.s+" outside, "+p.a+' accidents"><i class="a" style="height:'+(p.a/mx*90)+'px"></i><i class="s" style="height:'+(p.s/mx*90)+'px"></i><span>'+esc(lab)+"</span></div>"}).join("")+
+  '</div><div class="legend"><span><i style="background:var(--sage)"></i>Outside</span><span><i style="background:var(--brick)"></i>Accidents</span></div>';
+ $("insights").innerHTML=insights(ev).map(function(x){return'<div class="insight"><b>'+esc(x[0])+"</b><p>"+esc(x[1])+"</p></div>"}).join("");
+ var s=summarize(D.events),wk=Object.keys(s.weeks).sort();
+ $("sumbox").innerHTML="<h3 style='margin-top:12px'>All time</h3>"+tbl(["Measure","Count"],[["Entries",D.events.length],["Days with records",s.days],["Potty tries (pee, poop, nothing)",s.opps],["Successes at the potty spot",s.succ],["Accidents",s.acc]])+
+ "<h3 style='margin-top:14px'>By time of day</h3>"+tbl(["Time","Accidents","Successes","Tries"],s.win.map(function(w){return[w.w,w.acc,w.succ,w.opp]}).concat([["Time not recorded",s.winNR.acc,s.winNR.succ,s.winNR.opp]]))+
+ "<h3 style='margin-top:14px'>Accidents by place</h3>"+tbl(["Where","Accidents"],s.where.map(function(w){return[esc(w.w),w.acc]}).concat([["Not recorded or other",s.whereNR]]))+
+ "<h3 style='margin-top:14px'>By week (starts Monday)</h3>"+tbl(["Week of","Accidents","Tries","Successes"],wk.map(function(k){var w=s.weeks[k];return[k,w.acc,w.opp,w.succ]}).concat([["Date not recorded",s.weekNR.acc,s.weekNR.opp,s.weekNR.succ]]))}
+
+/* ---------- household ---------- */
+function renderHouse(){$("people").innerHTML=D.people.length?D.people.map(function(p,i){return'<div class="person"><span>'+esc(p)+'</span><button class="chip" type="button" data-rm="'+i+'">Remove</button></div>'}).join(""):'<p class="small" style="margin:0">No one added yet.</p>'}
+$("pf").addEventListener("submit",function(e){e.preventDefault();var v=$("pname").value.trim();if(!v||D.people.indexOf(v)>=0)return;D.people.push(v);$("pname").value="";save();renderHouse()});
+$("people").addEventListener("click",function(e){var b=e.target.closest("[data-rm]");if(!b)return;D.people.splice(+b.dataset.rm,1);save();renderHouse()});
+$("printfridge").addEventListener("click",function(){var s=buildSchedule(),nm=D.plan.name||"Our puppy";
+ $("fridge").innerHTML="<h1>"+esc(nm)+"'s potty schedule</h1>"+
+ (s.length?tbl(["Time","What"],s.map(function(x){return[fmt12(x.m),esc(x.label)+(x.note?" <span class='small'>("+esc(x.note)+")</span>":"")]})):"<p>Set the schedule in the dashboard first.</p>")+
+ "<p><b>Potty spot:</b> "+esc(D.plan.spot||"________")+" &nbsp; <b>Cue word:</b> "+esc(D.plan.cue||"________")+" &nbsp; <b>Reward:</b> "+esc(D.plan.reward||"________")+"</p>"+
+ "<p><b>Also go out:</b> after naps, after play, and after any excitement.</p>"+
+ (D.plan.who?"<p><b>Who does what:</b><br>"+esc(D.plan.who).replace(/\n/g,"<br>")+"</p>":"")+
+ "<p><b>If there is an accident:</b> no scolding. Calmly take the puppy outside, then clean the spot with an enzyme cleaner. Log it in the dashboard.</p>";
+ document.body.classList.add("printfridge");window.print();setTimeout(function(){document.body.classList.remove("printfridge")},500)});
+window.addEventListener("afterprint",function(){document.body.classList.remove("printfridge")});
+
+/* ---------- weekly ---------- */
+function renderWeek(){var days=daysBack(7),ev=D.events.filter(function(e){return days.indexOf(e.date)>=0});var s=ev.filter(isSucc).length,a=ev.filter(isAcc).length;
+ $("wstats").innerHTML='<div class="stat"><b>'+s+'</b><span>outside</span></div><div class="stat"><b>'+a+'</b><span>accidents</span></div><div class="stat"><b>'+((s+a)?Math.round(100*s/(s+a))+"%":"–")+'</b><span>success rate</span></div>'}
+
+/* ---------- backup ---------- */
+function needsBackup(d,now){var n=d.events.length-(d.backupCount||0);if(d.lastBackup&&n<0)n=d.events.length;if(n<=0)return false;var ref=d.lastBackup||d.firstUse||now;return n>=25||(now-ref)>=7*DAY}
+function renderBk(){var b=$("bkbanner"),l=$("lastbk");
+ l.textContent=D.lastBackup?"Last backup: "+new Date(D.lastBackup).toLocaleDateString():"Last backup: never";
+ if(needsBackup(D,Date.now())){b.style.display="block";b.innerHTML='Time to back up. Your records live only in this browser. <a href="#" data-go="bk">Download a backup</a>.'}else b.style.display="none"}
+function dl(blob,name){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+$("bexp").addEventListener("click",function(){dl(new Blob([JSON.stringify(D,null,1)],{type:"application/json"}),"puppy-potty-backup-"+nowParts().date+".json");D.lastBackup=Date.now();D.backupCount=D.events.length;save();$("bmsg").textContent="Backup downloaded."});
+function S(v){return String(v==null?"":v)}
 $("bimp").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!Array.isArray(d.events))throw 0;
- if(!window.confirm("Replace the records on this device with this backup?"))return;D={v:1,events:d.events.map(function(x){return{id:String(x.id||uid()),date:String(x.date||""),time:String(x.time||""),event:String(x.event||""),where:String(x.where||""),before:String(x.before||""),watched:String(x.watched||""),notes:String(x.notes||"")}}),plan:d.plan||{},week:d.week||{},firstUse:Date.now(),lastBackup:Date.now(),backupCount:d.events.length};save();location.reload()}catch(err){$("bmsg").textContent="That file could not be read as a backup."}};r.readAsText(f)});
-function csvCell(v){v=String(v==null?"":v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}
-function toCSV(ev){var h=["Date","Time","Event","Where","Watching","Before","Notes"];
- return[h.map(csvCell).join(",")].concat(sortEv2(ev).map(function(e){return[e.date,e.time,e.event,e.where,e.watched,e.before,e.notes].map(csvCell).join(",")})).join("\r\n")}
-function sortEv2(ev){return ev.slice().sort(function(a,b){return((a.date||"")+(a.time||"")).localeCompare((b.date||"")+(b.time||""))})}
-$("bcsv").addEventListener("click",function(){var blob=new Blob(["\ufeff"+toCSV(D.events)],{type:"text/csv;charset=utf-8"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="potty-companion-records-"+nowParts().date+".csv";document.body.appendChild(a);a.click();a.remove();$("bmsg").textContent="Spreadsheet downloaded."});
+ ask("Replace the records on this device with this backup?",function(){
+ var plan={};if(d.plan&&typeof d.plan==="object")Object.keys(d.plan).forEach(function(k){plan[k]=S(d.plan[k])});
+ var week={};if(d.week&&typeof d.week==="object")Object.keys(d.week).forEach(function(k){week[k]=S(d.week[k])});
+ D={v:1,events:d.events.map(function(x){return{id:S(x.id)||uid(),date:S(x.date),time:S(x.time),event:S(x.event),where:S(x.where),before:S(x.before),watched:S(x.watched),notes:S(x.notes),by:S(x.by)}}),
+  plan:plan,week:week,people:Array.isArray(d.people)?d.people.map(S).slice(0,20):[],checks:{},firstUse:Date.now(),lastBackup:Date.now(),backupCount:d.events.length};
+ save();location.reload()})}catch(err){$("bmsg").textContent="That file could not be read as a backup."}};r.readAsText(f)});
+function csvCell(v){v=S(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}
+function toCSV(ev){var h=["Date","Time","Event","Where","Watching","Before","Notes","Logged by"];
+ return[h.map(csvCell).join(",")].concat(sortEv(ev).map(function(e){return[e.date,e.time,e.event,e.where,e.watched,e.before,e.notes,e.by].map(csvCell).join(",")})).join("\r\n")}
+$("bcsv").addEventListener("click",function(){dl(new Blob(["﻿"+toCSV(D.events)],{type:"text/csv;charset=utf-8"}),"puppy-potty-records-"+nowParts().date+".csv");$("bmsg").textContent="Spreadsheet downloaded."});
 $("bprint").addEventListener("click",function(){window.print()});
-$("bclear").addEventListener("click",function(){if(window.confirm("Remove all records from this device?")){D={v:1,events:[],plan:{},week:{},firstUse:Date.now()};save();location.reload()}});
-window.PP={needsBackup:needsBackup,toCSV:toCSV,summarize:summarize,weekStart:weekStart,validDate:validDate,validTime:validTime};
-resetForm();show("today");save();renderBk();
+$("bclear").addEventListener("click",function(){ask("Remove all records from this device? This cannot be undone.",function(){D={v:1,events:[],plan:{},week:{},people:[],checks:{},firstUse:Date.now()};save();location.reload()})});
+
+window.PP={needsBackup:needsBackup,toCSV:toCSV,summarize:summarize,buildSchedule:buildSchedule,insights:insights,weekStart:weekStart,validDate:validDate,validTime:validTime,_D:function(){return D}};
+resetForm();show("home");save();
+setInterval(function(){if($("s-home").classList.contains("on")){var n=nowParts();renderNext(n);renderSlots(n)}},60000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&$("s-home").classList.contains("on"))renderHome()});
 })();
 </script></body></html>

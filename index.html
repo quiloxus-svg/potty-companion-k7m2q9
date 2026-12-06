@@ -19,6 +19,14 @@ nav .pills::-webkit-scrollbar{display:none}
 nav button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font:500 .88rem var(--ser);cursor:pointer}
 nav button[aria-current="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
 section{display:none}section.on{display:block}
+.hhead{display:flex;align-items:center;gap:14px;margin-top:6px}
+.hhead h1{margin:0}
+.pup{flex:0 0 auto;width:76px;height:76px;border-radius:50%;border:2px dashed var(--gold);background:var(--goldbg);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;padding:0;color:var(--gold);font:600 .62rem/1.15 var(--sans);text-align:center}
+.pup.has{border:3px solid var(--gold);background:#fff}
+.pup img{width:100%;height:100%;object-fit:cover;display:block}
+.pup svg{width:26px;height:26px;margin-bottom:3px;fill:var(--gold)}
+.pupact{display:none;gap:8px;margin:8px 0 0}
+.pupact.on{display:flex}
 .eyebrow{font:500 .72rem/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:14px 0 4px}
 h1{font:400 2.2rem/1.1 var(--ser);margin:0 0 4px;letter-spacing:-.01em}
 h1 em,h2 em{font-style:italic;color:var(--gold)}
@@ -120,7 +128,12 @@ footer{text-align:center;font-size:.75rem;color:var(--mut);margin-top:28px}
 <!-- HOME -->
 <section id="s-home" class="on">
  <p class="eyebrow" id="hdate"></p>
- <h1 id="hgreet"></h1>
+ <div class="hhead">
+  <button type="button" class="pup" id="pupbtn" aria-label="Add your pup's photo"></button>
+  <h1 id="hgreet"></h1>
+ </div>
+ <input type="file" id="pupfile" accept="image/*" style="display:none">
+ <div class="pupact" id="pupact"><button class="chip" type="button" id="pupchange">Change photo</button><button class="chip" type="button" id="pupremove">Remove photo</button><button class="chip" type="button" id="pupcancel">Cancel</button></div>
  <p class="sub">Updates every time you open it.</p>
  <div class="card" id="setupcard" style="display:none">
   <h3>Set up your puppy's schedule</h3>
@@ -352,12 +365,30 @@ document.addEventListener("click",function(e){var a=e.target.closest("[data-go]"
 
 /* ---------- home ---------- */
 function greeting(){var h=new Date().getHours();return h<12?"Good morning,":h<17?"Good afternoon,":"Good evening,"}
+
+// pup photo: resized on the phone, saved with the rest of the data, never uploaded
+var PAW='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="9" r="2.2"/><circle cx="9.5" cy="5" r="2.2"/><circle cx="14.5" cy="5" r="2.2"/><circle cx="18.5" cy="9" r="2.2"/><path d="M12 10.5c-3 0-6.5 4.2-6.5 7 0 2 1.6 3 3.3 3 1.3 0 2.1-.7 3.2-.7s1.9.7 3.2.7c1.7 0 3.3-1 3.3-3 0-2.8-3.5-7-6.5-7z"/></svg>';
+function renderPup(){var b=$("pupbtn");if(D.photo){b.className="pup has";b.innerHTML='<img alt="Your pup" src="'+D.photo+'">'}else{b.className="pup";b.innerHTML=PAW+"Add your<br>pup's photo"}$("pupact").classList.remove("on")}
+$("pupbtn").addEventListener("click",function(){if(D.photo){$("pupact").classList.toggle("on")}else{$("pupfile").click()}});
+$("pupchange").addEventListener("click",function(){$("pupfile").click()});
+$("pupcancel").addEventListener("click",function(){$("pupact").classList.remove("on")});
+$("pupremove").addEventListener("click",function(){delete D.photo;save();renderPup()});
+$("pupfile").addEventListener("change",function(){var f=this.files&&this.files[0];this.value="";if(!f)return;
+ var url=URL.createObjectURL(f),im=new Image();
+ im.onload=function(){var S=320,c=document.createElement("canvas");c.width=S;c.height=S;var x=c.getContext("2d"),w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h);
+  x.drawImage(im,(w-m)/2,(h-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(url);
+  try{D.photo=c.toDataURL("image/jpeg",0.82)}catch(e){alertNote("That photo couldn't be read. Try a different one.");return}
+  save();renderPup()};
+ im.onerror=function(){URL.revokeObjectURL(url);alertNote("That photo couldn't be read. Try a JPG or PNG from your camera roll.")};
+ im.src=url});
+function alertNote(t){var a=$("pupact");a.innerHTML='<span class="small">'+esc(t)+'</span>';a.classList.add("on");setTimeout(function(){a.innerHTML='<button class="chip" type="button" id="pupchange">Change photo</button><button class="chip" type="button" id="pupremove">Remove photo</button><button class="chip" type="button" id="pupcancel">Cancel</button>';rebindPup();a.classList.remove("on")},4000)}
+function rebindPup(){$("pupchange").onclick=function(){$("pupfile").click()};$("pupcancel").onclick=function(){$("pupact").classList.remove("on")};$("pupremove").onclick=function(){delete D.photo;save();renderPup()}}
 function renderHome(){
  var n=nowParts(),name=(D.plan.name||"").trim();
  $("hdate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
  $("hgreet").innerHTML=esc(greeting())+"<br><em>"+(name?esc(name):"little one")+"</em>";
  $("setupcard").style.display=planReady()?"none":"block";
- renderNext(n);renderTodayStats(n);renderSlots(n);renderWho();renderBooks()}
+ renderPup();renderNext(n);renderTodayStats(n);renderSlots(n);renderWho();renderBooks()}
 function lastSuccessToday(dt){var t=D.events.filter(function(e){return e.date===dt&&isSucc(e)&&validTime(e.time)}).sort(function(a,b){return a.time.localeCompare(b.time)});return t.length?t[t.length-1]:null}
 function renderNext(n){
  var el=$("nextcard"),sched=buildSchedule(),ck=D.checks[n.date]||{},last=lastSuccessToday(n.date),h="";

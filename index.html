@@ -4,6 +4,9 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#F7F3EC">
+<meta name="apple-mobile-web-app-title" content="Potty Schedule">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <title>Puppy Potty Schedule</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -134,6 +137,12 @@ footer{text-align:center;font-size:.75rem;color:var(--mut);margin-top:28px}
  </div>
  <input type="file" id="pupfile" accept="image/*" style="display:none">
  <div class="pupact" id="pupact"><button class="chip" type="button" id="pupchange">Change photo</button><button class="chip" type="button" id="pupremove">Remove photo</button><button class="chip" type="button" id="pupcancel">Cancel</button></div>
+ <div class="card noprint" id="iostip" style="display:none">
+  <h3>On an iPhone? Add this to your Home Screen first</h3>
+  <p class="small" style="margin:0 0 8px">In Safari, tap Share, then Add to Home Screen, then Add. Open the dashboard from that icon from now on. The Home Screen app keeps its own records, separate from Safari, so set up your puppy there.</p>
+  <p class="small" style="margin:0 0 10px">Already entered records here? Tap the Backup tab, download a backup, then open the Home Screen app and use Restore from a backup.</p>
+  <button class="chip" type="button" id="iostipx">Got it</button>
+ </div>
  <div class="card" id="setupcard" style="display:none">
   <h3>Set up your puppy's schedule</h3>
   <p class="small" style="margin:0 0 10px">Tell it your puppy's age, wake-up time and mealtimes. It builds a starting potty schedule in about a minute.</p>
@@ -382,6 +391,12 @@ $("pupfile").addEventListener("change",function(){var f=this.files&&this.files[0
  im.src=url});
 function alertNote(t){var a=$("pupact");a.innerHTML='<span class="small">'+esc(t)+'</span>';a.classList.add("on");setTimeout(function(){a.innerHTML='<button class="chip" type="button" id="pupchange">Change photo</button><button class="chip" type="button" id="pupremove">Remove photo</button><button class="chip" type="button" id="pupcancel">Cancel</button>';rebindPup();a.classList.remove("on")},4000)}
 function rebindPup(){$("pupchange").onclick=function(){$("pupfile").click()};$("pupcancel").onclick=function(){$("pupact").classList.remove("on")};$("pupremove").onclick=function(){delete D.photo;save();renderPup()}}
+
+(function(){try{var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ var standalone=window.navigator.standalone===true||(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches);
+ var seen=false;try{seen=localStorage.getItem("ppsca_iostip")==="1"}catch(e){}
+ if(ios&&!standalone&&!seen)$("iostip").style.display="block";
+ $("iostipx").addEventListener("click",function(){$("iostip").style.display="none";try{localStorage.setItem("ppsca_iostip","1")}catch(e){}})}catch(e){}})();
 function renderHome(){
  var n=nowParts(),name=(D.plan.name||"").trim();
  $("hdate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});

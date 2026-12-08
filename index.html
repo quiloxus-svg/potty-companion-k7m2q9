@@ -546,7 +546,7 @@ function insights(ev){var out=[],s=summarize(ev),total=s.succ+s.acc,nm=D.plan.na
   out.push(["Shorten the gap between breaks","Success has been under 70% for 3 days. Try "+(iv>1?ivLabel(Math.max(1,iv-0.5)):"adding a trip after every nap and play session")+" for a few days, then check back.","shorten",10])}
  // night accidents (9 pm to 6 am)
  var nightAcc=s.win[7].acc+s.win[0].acc+s.win[1].acc;
- if(nightAcc>=2)out.push(["Night accidents: "+nightAcc,"Pick up water about 2 hours before bed, make the last trip right before lights out, and keep night trips quiet and boring.","night",9]);
+ if(nightAcc>=2)out.push(["Night accidents: "+nightAcc,"Make the last trip right before lights out, add one quiet trip before you go to sleep, and keep night trips calm and boring: straight out, straight back to bed.","night",9]);
  var after=0;ev.filter(isAcc).forEach(function(e){var t=toMin(e.time);if(t==null)return;if(mealsOn(e.date).some(function(m){return t-m>=0&&t-m<=60}))after++});
  if(s.acc>=2&&after>=2)out.push(["After meals",after+" of "+s.acc+" accidents came within an hour after a meal. Take "+nm+" out 10 to 15 minutes after eating.","meal",8]);
  var w=s.win.slice().sort(function(a,b){return b.acc-a.acc})[0];

@@ -103,6 +103,9 @@ details summary{cursor:pointer;font:600 .95rem var(--ser);padding:4px 0}
 .guide summary{font:600 1rem var(--ser);cursor:pointer;list-style:none}.guide summary::-webkit-details-marker{display:none}.guide summary::after{content:"+";float:right;color:var(--gold);font-weight:400}.guide details[open] summary::after{content:"–"}
 .guide ol,.guide ul{margin:8px 0 0;padding-left:20px;font-size:.92rem}.guide li{margin:4px 0}
 .book{display:flex;gap:12px;align-items:center}.book .ic{flex:0 0 46px;height:62px;border-radius:4px 8px 8px 4px;background:linear-gradient(135deg,#2F4F45,#4E7A5A);box-shadow:inset 4px 0 0 rgba(0,0,0,.18)}
+.move .eyebrow{margin-top:0}.move b{font:600 1.05rem var(--ser);display:block;margin:2px 0}.move p{margin:2px 0 0;font-size:.9rem;color:#4a4038}
+.ch{display:block;margin-top:6px;font-size:.84rem;color:#2F4F45}.ch a{color:#2F4F45;font-weight:600}
+.streak{margin-top:8px;font-size:.86rem;color:#2F4F45;font-weight:600}
 .book p{margin:0;font-size:.9rem}.book a{font-weight:600;color:var(--ink)}
 .person{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .person:first-child{border-top:0}
@@ -149,6 +152,7 @@ footer{text-align:center;font-size:.75rem;color:var(--mut);margin-top:28px}
   <button class="btn gold" type="button" data-go="plan">Build my schedule</button>
  </div>
  <div class="card next" id="nextcard"></div>
+ <div class="card move" id="movecard" style="display:none"></div>
  <div class="card">
   <h3>What just happened?</h3>
   <div class="grid2" id="quick">
@@ -171,6 +175,7 @@ footer{text-align:center;font-size:.75rem;color:var(--mut);margin-top:28px}
  <div class="card">
   <div style="display:flex;justify-content:space-between;align-items:baseline"><h3 style="margin:0">Today</h3><a href="#" data-go="log" class="small">See log</a></div>
   <div class="stats" id="tstats"></div>
+  <div class="streak" id="tstreak"></div>
   <div id="tslots" style="margin-top:8px"></div>
  </div>
  <div class="card guide" id="guide">
@@ -402,7 +407,7 @@ function renderHome(){
  $("hdate").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"});
  $("hgreet").innerHTML=esc(greeting())+"<br><em>"+(name?esc(name):"little one")+"</em>";
  $("setupcard").style.display=planReady()?"none":"block";
- renderPup();renderNext(n);renderTodayStats(n);renderSlots(n);renderWho();renderBooks()}
+ renderPup();renderNext(n);renderTodayStats(n);renderStreak();renderSlots(n);renderMove();renderWho();renderBooks()}
 function lastSuccessToday(dt){var t=D.events.filter(function(e){return e.date===dt&&isSucc(e)&&validTime(e.time)}).sort(function(a,b){return a.time.localeCompare(b.time)});return t.length?t[t.length-1]:null}
 function renderNext(n){
  var el=$("nextcard"),sched=buildSchedule(),ck=D.checks[n.date]||{},last=lastSuccessToday(n.date),h="";
@@ -505,6 +510,18 @@ $("logt").addEventListener("click",function(e){var b=e.target.closest("button");
  if(id){var x=D.events.filter(function(v){return v.id===id})[0];if(!x)return;editId=id;$("fd").value=x.date;$("ft").value=x.time;$("fe").value=x.event;$("fw").value=x.where||"";$("fwa").value=x.watched||"";$("fb").value=x.before||"";$("fn").value=x.notes||"";$("fby").value=x.by||"";$("fh").textContent="Edit entry";$("fcancel").style.display="inline-block";$("f").scrollIntoView({behavior:"smooth"})}
  if(dl)ask("Delete this entry?",function(){D.events=D.events.filter(function(v){return v.id!==dl});save();renderLog()})});
 
+/* ---------- chapter pointers (books in the series) ---------- */
+var CH_STD={sched:"Chapter 4: The Daily Schedule That Works",method:"Chapter 6: The Five-Step Method",gear:"Chapter 7: Equipment and Supplies (enzymatic cleaner)",night:"Chapter 9: Overnight Training and Night Accidents",maint:"Chapter 11: Long-Term Maintenance and Preventing Regression"};
+var CH_FR={sched:"Chapter 2, Step 2: Build a Non-Negotiable Schedule",method:"Chapter 2, Step 6: Reward the Second They Finish",gear:"Chapter 3: Setting Up for Success",night:"Chapter 8: The 30-Day Potty Training Schedule",maint:"Chapter 9: Progress Checklists & Milestone Markers",house:"Chapter 2, Step 3: Use a Cue Word Every Time"};
+var RULE_CH={shorten:"sched",night:"night",meal:"sched",window:"sched",tried:"method",spot:"gear",house:"house",level:"maint"};
+function chapterHTML(key){var b=BOOKS[D.plan.breed];if(!b||!RULE_CH[key])return"";
+ var map=D.plan.breed==="French Bulldog"?CH_FR:CH_STD,c=map[RULE_CH[key]]||CH_STD.method;
+ return'<span class="ch">Read the fix: '+esc(c)+' in <a href="https://www.amazon.com/dp/'+b[1]+'" target="_blank" rel="noopener">'+esc(b[0])+"</a></span>"}
+function dayRates(n){return daysBack(n).map(function(d){var t=D.events.filter(function(e){return e.date===d});var s=t.filter(isSucc).length,a=t.filter(isAcc).length;return{d:d,s:s,a:a,any:t.length>0}})}
+function streak(){var days=dayRates(60).reverse(),c=0;
+ for(var i=0;i<days.length;i++){var x=days[i];if(i===0&&!x.any)continue;if(!x.any||x.a>0)break;c++}return c}
+function ivLabel(h){return h===1?"every hour":"every "+(h%1?Math.floor(h)+"\u00bd":h)+" hours"}
+
 /* ---------- patterns ---------- */
 function summarize(ev){
  var o={days:0,opps:0,succ:0,acc:0,win:WIN.map(function(w){return{w:w,acc:0,succ:0,opp:0}}),winNR:{acc:0,succ:0,opp:0},
@@ -520,26 +537,52 @@ function summarize(ev){
 function tbl(h,rows){return'<div class="tw"><table><thead><tr>'+h.map(function(x){return"<th>"+x+"</th>"}).join("")+"</tr></thead><tbody>"+rows.map(function(r){return"<tr>"+r.map(function(c){return"<td>"+c+"</td>"}).join("")+"</tr>"}).join("")+"</tbody></table></div>"}
 function mealsOn(date){var m=D.events.filter(function(e){return e.date===date&&e.event==="Meal"&&validTime(e.time)}).map(function(e){return toMin(e.time)});
  if(!m.length)[D.plan.meal1,D.plan.meal2,D.plan.meal3].forEach(function(s){var x=toMin(s);if(x!=null)m.push(x)});return m}
-function insights(ev){var out=[],s=summarize(ev),total=s.succ+s.acc;
- if(total<5){out.push(["Keep recording","Patterns show up after about a week of taps. You have "+total+" outside or accident record"+(total===1?"":"s")+" in the last 7 days."]);return out}
- out.push(["Success rate: "+Math.round(100*s.succ/total)+"%",s.succ+" times outside at the potty spot and "+s.acc+" accident"+(s.acc===1?"":"s")+" inside in the last 7 days of records."]);
- var w=s.win.slice().sort(function(a,b){return b.acc-a.acc})[0];
- if(w&&w.acc>=2)out.push(["Most accidents: "+w.w,w.acc+" of "+s.acc+" accidents happened in this window. Try adding a potty break just before it."]);
- var pl=s.where.slice().sort(function(a,b){return b.acc-a.acc})[0];
- if(pl&&pl.acc>=2)out.push(["Most common spot: "+pl.w,pl.acc+" of "+s.acc+" accidents happened here. Closer supervision, a gate, or a thorough clean with an enzyme cleaner can help."]);
+function insights(ev){var out=[],s=summarize(ev),total=s.succ+s.acc,nm=D.plan.name?D.plan.name:"your puppy";
+ if(total<5){out.push(["Keep recording","Patterns show up after about a week of taps. You have "+total+" outside or accident record"+(total===1?"":"s")+" in the last 7 days.","",0]);return out}
+ var rate=Math.round(100*s.succ/total);
+ // shorten the gap: 3 most recent days with records all under 70%
+ var rec=dayRates(7).filter(function(d){return d.s+d.a>=2}),last3=rec.slice(-3),iv=interval();
+ if(last3.length===3&&last3.every(function(d){return d.s/(d.s+d.a)<0.7})){
+  out.push(["Shorten the gap between breaks","Success has been under 70% for 3 days. Try "+(iv>1?ivLabel(Math.max(1,iv-0.5)):"adding a trip after every nap and play session")+" for a few days, then check back.","shorten",10])}
+ // night accidents (9 pm to 6 am)
+ var nightAcc=s.win[7].acc+s.win[0].acc+s.win[1].acc;
+ if(nightAcc>=2)out.push(["Night accidents: "+nightAcc,"Pick up water about 2 hours before bed, make the last trip right before lights out, and keep night trips quiet and boring.","night",9]);
  var after=0;ev.filter(isAcc).forEach(function(e){var t=toMin(e.time);if(t==null)return;if(mealsOn(e.date).some(function(m){return t-m>=0&&t-m<=60}))after++});
- if(s.acc>=2&&after>=2)out.push(["After meals",after+" of "+s.acc+" accidents came within an hour after a meal. A trip 10 to 15 minutes after eating may help."]);
- var nr=ev.filter(function(e){return e.event==="No result"}).length;
- if(nr>=3)out.push(["Tried, nothing: "+nr+" times","That is normal. Give it a few calm minutes at the spot, then try again soon after."]);
- if(s.acc===0)out.push(["No accidents recorded","Zero accidents in the last 7 days of records."]);
+ if(s.acc>=2&&after>=2)out.push(["After meals",after+" of "+s.acc+" accidents came within an hour after a meal. Take "+nm+" out 10 to 15 minutes after eating.","meal",8]);
+ var w=s.win.slice().sort(function(a,b){return b.acc-a.acc})[0];
+ if(w&&w.acc>=2)out.push(["Most accidents: "+w.w,w.acc+" of "+s.acc+" accidents happened in this window. Add a potty break just before it starts.","window",7]);
+ // tried, nothing, then an accident within 30 minutes
+ var tt=0;ev.filter(isAcc).forEach(function(a){var ta=toMin(a.time);if(ta==null)return;
+  if(ev.some(function(e){var te=toMin(e.time);return e.event==="No result"&&e.date===a.date&&te!=null&&ta-te>=0&&ta-te<=30}))tt++});
+ if(tt>=2)out.push(["Went inside right after a try",tt+" accidents came within 30 minutes of a “tried, nothing.” Stay out a few extra minutes, then keep "+nm+" close or crated for 15 minutes before trying again.","tried",6]);
+ else{var nr=ev.filter(function(e){return e.event==="No result"}).length;
+  if(nr>=3)out.push(["Tried, nothing: "+nr+" times","That is normal. Give it a few calm minutes at the spot, then try again soon after.","",1])}
+ var pl=s.where.slice().sort(function(a,b){return b.acc-a.acc})[0];
+ if(pl&&pl.acc>=2)out.push(["Most common spot: "+pl.w,pl.acc+" of "+s.acc+" accidents happened here. Clean it with an enzyme cleaner so the smell doesn't draw "+nm+" back, and block the area or watch closely.","spot",5]);
+ // household: compare accident rates across people who logged
+ var ppl={};ev.forEach(function(e){if(!e.by)return;var o=ppl[e.by]||(ppl[e.by]={a:0,t:0});if(isAcc(e)){o.a++;o.t++}else if(isSucc(e))o.t++});
+ var names=Object.keys(ppl).filter(function(k){return ppl[k].t>=4});
+ if(names.length>=2){names.sort(function(a,b){return ppl[b].a/ppl[b].t-ppl[a].a/ppl[a].t});var hi=ppl[names[0]],lo=ppl[names[names.length-1]];
+  if(hi.a>=2&&hi.a/hi.t-lo.a/lo.t>=0.3)out.push(["Check the routine together","Entries logged by "+names[0]+" show more accidents ("+hi.a+" of "+hi.t+") than "+names[names.length-1]+"'s ("+lo.a+" of "+lo.t+"). That usually means the routine differs, not the person. Walk through it together: same cue word, same reward, same wait at the spot.","house",4])}
+ // level up: 7 days of records, every day at 90%+
+ var r7=dayRates(7);
+ if(r7.every(function(d){return d.s+d.a>=2&&d.s/(d.s+d.a)>=0.9})&&iv<4)out.push(["Ready to stretch the breaks","Seven days at 90% or better. Try "+ivLabel(iv+0.5)+" while awake, and keep the after-meal, nap and play trips.","level",3]);
+ var st=streak();
+ if(st>=2)out.push([st+" days accident-free","Keep the same routine. Consistency is what got you here.","",2]);
+ out.push(["Success rate: "+rate+"%",s.succ+" times outside at the potty spot and "+s.acc+" accident"+(s.acc===1?"":"s")+" inside in the last 7 days of records.","",0]);
  return out}
+function topMove(){var ev=D.events.filter(function(e){return daysBack(7).indexOf(e.date)>=0});return insights(ev).slice().sort(function(a,b){return b[3]-a[3]})[0]}
+function renderMove(){var el=$("movecard"),m=topMove();if(!m){el.style.display="none";return}
+ el.innerHTML='<p class="eyebrow">Next best move</p><b>'+esc(m[0])+"</b><p>"+esc(m[1])+"</p>"+chapterHTML(m[2])+(m[0]==="Keep recording"?"":'<p style="margin-top:6px"><a href="#" data-go="pat" class="small">See all patterns</a></p>');
+ el.style.display="block"}
+function renderStreak(){var st=streak();$("tstreak").textContent=st>=1?st+" day"+(st===1?"":"s")+" accident-free in a row":""}
 function renderPat(){var days=daysBack(7),ev=D.events.filter(function(e){return days.indexOf(e.date)>=0});
  var per=days.map(function(d){var t=D.events.filter(function(e){return e.date===d});return{d:d,s:t.filter(isSucc).length,a:t.filter(isAcc).length}});
  var mx=Math.max.apply(null,per.map(function(p){return p.s+p.a}).concat([1]));
  $("bars").innerHTML='<div class="bars">'+per.map(function(p){var lab=new Date(p.d+"T12:00:00").toLocaleDateString(undefined,{weekday:"narrow"});
   return'<div class="bar" title="'+p.d+": "+p.s+" outside, "+p.a+' accidents"><i class="a" style="height:'+(p.a/mx*90)+'px"></i><i class="s" style="height:'+(p.s/mx*90)+'px"></i><span>'+esc(lab)+"</span></div>"}).join("")+
   '</div><div class="legend"><span><i style="background:var(--sage)"></i>Outside</span><span><i style="background:var(--brick)"></i>Accidents</span></div>';
- $("insights").innerHTML=insights(ev).map(function(x){return'<div class="insight"><b>'+esc(x[0])+"</b><p>"+esc(x[1])+"</p></div>"}).join("");
+ $("insights").innerHTML=insights(ev).slice().sort(function(a,b){return b[3]-a[3]}).map(function(x){return'<div class="insight"><b>'+esc(x[0])+"</b><p>"+esc(x[1])+"</p>"+chapterHTML(x[2])+"</div>"}).join("");
  var s=summarize(D.events),wk=Object.keys(s.weeks).sort();
  $("sumbox").innerHTML="<h3 style='margin-top:12px'>All time</h3>"+tbl(["Measure","Count"],[["Entries",D.events.length],["Days with records",s.days],["Potty tries (pee, poop, nothing)",s.opps],["Successes at the potty spot",s.succ],["Accidents",s.acc]])+
  "<h3 style='margin-top:14px'>By time of day</h3>"+tbl(["Time","Accidents","Successes","Tries"],s.win.map(function(w){return[w.w,w.acc,w.succ,w.opp]}).concat([["Time not recorded",s.winNR.acc,s.winNR.succ,s.winNR.opp]]))+
